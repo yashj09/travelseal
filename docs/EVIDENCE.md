@@ -135,3 +135,5 @@ A newly generated account was funded with 0.10 fUSD and held zero QOR before and
 | Revoke | [6480C177…](https://explore.qore.network/tx/6480C177F00D793674C22A786699E18EBFCCDC6DCE6F85DE89BCE104F25C8F37) |
 
 The wallet UI repeated the test with a browser-generated account and a separate operator-provisioned grant. The [browser-signed 0.10 fUSD payment](https://explore.qore.network/tx/D0897A96363D6022BF3E878F7C73CEECE208735EA5578BCEAF866B4CF9CB7853) succeeded and names the sponsor as fee granter for 0.0375 QOR.
+
+The wallet also submitted a [confirmed QOR-to-fUSD swap through Diana native AMM pool 2](https://explore.qore.network/tx/6716D1562CE3DA97C8E62F5655B5B4DFDC16613C02676FACE6FA23771CE6E7B0).

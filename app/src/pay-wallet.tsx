@@ -5,6 +5,7 @@ import { BrandMark } from "@/components/travelseal/brand"
 import { PayActivity, type Payment } from "./pay-activity"
 import { hasVault, saveVault, unlockVault } from "./wallet-vault"
 import { ReceiveQr, ScanQr } from "./pay-qr"
+import { PaySwap } from "./pay-swap"
 import "./customer.css"
 
 const chain = new Chain("/lcd")
@@ -70,15 +71,17 @@ export function PayWallet() {
     if (!identity || !review) return
     const address = identity.account.cosmos
     const { units, recipient, sponsor } = review
-    const grant = await chain.get<{ allowance?: unknown }>(`/cosmos/feegrant/v1beta1/allowance/${sponsor}/${address}`)
-    if (!grant?.allowance) throw new Error("Ask the sponsor to create a fee grant for this wallet, then try again.")
-    await registerPqcKey(chain, identity, sponsor)
+    if (sponsor) {
+      const grant = await chain.get<{ allowance?: unknown }>(`/cosmos/feegrant/v1beta1/allowance/${sponsor}/${address}`)
+      if (!grant?.allowance) throw new Error("Ask the sponsor to create a fee grant for this wallet, then try again.")
+    }
+    await registerPqcKey(chain, identity, sponsor || undefined)
     setUncertain(true)
     const payment = await chain.send(identity.account, [msg.bank.send({
       fromAddress: address,
       toAddress: recipient,
       amount: [{ denom: FUSD_DENOM, amount: units }],
-    })], { gas: paymentGas, feeGranter: sponsor })
+    })], { gas: paymentGas, feeGranter: sponsor || undefined })
     setPayments(previous => [{ hash: payment.hash, recipient, units }, ...previous])
     setReview(undefined)
     setUncertain(false)
@@ -87,10 +90,12 @@ export function PayWallet() {
   }
 
   return <div className="ts-site">
-    <header className="ts-shell ts-header"><a className="ts-brand" href="/pay-wallet"><BrandMark />Stablecoin wallet</a><span>Diana testnet</span></header>
+    <header className="ts-shell ts-header"><a className="ts-brand" href="/pay-wallet"><BrandMark />Stablecoin Wallet</a><span>Diana testnet</span></header>
     <main className="ts-shell ts-tracker">
-      <h1>Pay with fUSD</h1>
+      <h1>Pay with fUSD without getting QOR first.</h1>
       <p>Send stablecoins from your own wallet. A sponsor covers the network fee in QOR.</p>
+      {!import.meta.env.DEV && <p>Use a funded Diana wallet or an existing testnet fee grant. One-click funding is available in the local demo.</p>}
+      {!identity && <p><a className="underline" href="https://explore.qore.network/tx/D0897A96363D6022BF3E878F7C73CEECE208735EA5578BCEAF866B4CF9CB7853">See a confirmed sponsored payment</a></p>}
       {!identity ? <form onSubmit={event => {
         event.preventDefault()
         void act(async () => {
@@ -138,15 +143,15 @@ export function PayWallet() {
         <section className="ts-history"><h2>Send fUSD</h2>
           {review ? <>
             <p className="ts-break">{fusd(review.units)} fUSD to <code>{review.recipient}</code></p>
-            <p className="ts-break">Sponsor <code>{review.sponsor}</code> covers up to {feeLabel(paymentGas + registrationGas)}, including first-use registration.</p>
+            <p className="ts-break">{review.sponsor ? <>Sponsor <code>{review.sponsor}</code> covers</> : "Your wallet pays"} up to {feeLabel(paymentGas + registrationGas)}, including first-use registration.</p>
             <div className="ts-actions"><button className="ts-button" disabled={busy || uncertain} onClick={() => act(approve)}>Approve and send</button>
               <button className="ts-button ts-secondary" disabled={busy || uncertain} onClick={() => setReview(undefined)}>Edit payment</button></div>
             {uncertain && !busy && <p>Check chain activity before retrying. The payment may have been broadcast.</p>}
           </> : <form onSubmit={event => {
             event.preventDefault()
             const units = toBaseUnits(amount)
-            if (!units || !isAddress(recipient.trim()) || !isAddress(sponsor.trim()) || recipient.trim() === identity.account.cosmos) {
-              setError("Enter a positive amount, a different recipient, and a valid QoreChain sponsor address.")
+            if (!units || !isAddress(recipient.trim()) || (sponsor.trim() && !isAddress(sponsor.trim())) || recipient.trim() === identity.account.cosmos) {
+              setError("Enter a positive amount, a different recipient, and a valid QoreChain sponsor address if using sponsorship.")
               return
             }
             setError("")
@@ -155,10 +160,14 @@ export function PayWallet() {
             <label>Recipient<input required value={recipient} onChange={e => setRecipient(e.target.value)} /></label>
             <ScanQr onAddress={setRecipient} validate={isAddress} />
             <label>Amount in fUSD<input required inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} /></label>
-            <label>Fee sponsor address<input required value={sponsor} onChange={e => setSponsor(e.target.value)} /></label>
+            <label>Fee sponsor address (optional)<input value={sponsor} onChange={e => setSponsor(e.target.value)} /></label>
             <button className="ts-button" disabled={busy || !!backup}>Review payment</button>
           </form>}
         </section>
+        {!backup && <PaySwap chain={chain} identity={identity} balance={balance} busy={busy} act={act} refresh={async () => {
+          setBalance(await chain.balances(identity.account.cosmos))
+          setActivityRevision(previous => previous + 1)
+        }} />}
         <PayActivity chain={chain} address={identity.account.cosmos} payments={payments} revision={activityRevision} />
       </>}
       {notice && <p role="status">{notice}</p>}
