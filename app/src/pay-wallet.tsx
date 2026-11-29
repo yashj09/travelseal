@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { Chain, EXPLORER, FUSD_DENOM, GAS_PRICE_UQOR, QOR_DENOM, identityFromMnemonic, msg, newMnemonic, qorToEvm, registerPqcKey, type Identity } from "@travelseal/core"
+import { Chain, FUSD_DENOM, GAS_PRICE_UQOR, QOR_DENOM, identityFromMnemonic, msg, newMnemonic, qorToEvm, registerPqcKey, type Identity } from "@travelseal/core"
 import { errorLine, fusd, toBaseUnits } from "@/lib/session"
 import { BrandMark } from "@/components/travelseal/brand"
+import { PayActivity, type Payment } from "./pay-activity"
 import "./customer.css"
 
 const chain = new Chain("/lcd")
@@ -23,7 +24,8 @@ export function PayWallet() {
   const [sponsor, setSponsor] = useState("")
   const [amount, setAmount] = useState("")
   const [review, setReview] = useState<{ recipient: string; sponsor: string; units: string }>()
-  const [payments, setPayments] = useState<{ hash: string; recipient: string; units: string }[]>([])
+  const [payments, setPayments] = useState<Payment[]>([])
+  const [activityRevision, setActivityRevision] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
@@ -54,6 +56,7 @@ export function PayWallet() {
     setRecipient(result.recipient)
     setAmount("0.1")
     setBalance(await chain.balances(address))
+    setActivityRevision(previous => previous + 1)
     setNotice("Demo funds and fee sponsorship are ready. Review the payment below.")
   }
 
@@ -101,7 +104,10 @@ export function PayWallet() {
               await navigator.clipboard.writeText(identity.account.cosmos)
               setNotice("Receive address copied")
             })} disabled={busy}>Copy receive address</button>
-            <button className="ts-button ts-secondary" onClick={() => act(async () => setBalance(await chain.balances(identity.account.cosmos)))} disabled={busy}>Refresh balances</button>
+            <button className="ts-button ts-secondary" onClick={() => act(async () => {
+              setBalance(await chain.balances(identity.account.cosmos))
+              setActivityRevision(previous => previous + 1)
+            })} disabled={busy}>Refresh wallet</button>
           </div>
         </section>
         <section className="ts-history"><h2>Send fUSD</h2>
@@ -127,9 +133,7 @@ export function PayWallet() {
             <button className="ts-button" disabled={busy || !!backup}>Review payment</button>
           </form>}
         </section>
-        {payments.length > 0 && <section className="ts-history"><h2>Payments in this session</h2>
-          <ul>{payments.map(payment => <li key={payment.hash}><a href={`${EXPLORER}/tx/${payment.hash}`}>{fusd(payment.units)} fUSD sent · View receipt</a></li>)}</ul>
-        </section>}
+        <PayActivity chain={chain} address={identity.account.cosmos} payments={payments} revision={activityRevision} />
       </>}
       {importing && !identity && <form onSubmit={event => { event.preventDefault(); void act(() => openWallet(phrase.trim(), false)) }}>
         <label>Testnet recovery phrase<input type="password" autoComplete="off" required value={phrase} onChange={e => setPhrase(e.target.value)} /></label>
