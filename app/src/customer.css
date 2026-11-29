@@ -58,3 +58,5 @@
 .ts-history ul { margin-top: 16px }
 .ts-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 12px; border-bottom: 1px solid var(--ts-line) }
 .ts-history a { color: var(--ts-green); text-decoration: underline }
+.ts-history form label,.ts-tracker form > label:has(input) { display: grid; gap: 8px; margin-bottom: 16px }
+.ts-history form input,.ts-tracker form > label input { min-height: 44px; width: 100%; padding: 8px 12px; border: 1px solid var(--ts-line); background: white; border-radius: 8px }

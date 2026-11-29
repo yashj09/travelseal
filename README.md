@@ -65,3 +65,9 @@ Uses the QoreChain SDK, QoreSeal, QoreSign and qorechain-pqc (Apache-2.0) from [
 ## License
 
 MIT
+
+### Sponsored wallet prototype
+
+Run `pnpm app` and open `/pay-wallet` on the local server. Create a Diana wallet and back up its testnet-only recovery phrase. From the repo, run `pnpm ts sponsored-payment.ts --broadcast --wallet <your-qor-address>` using the existing local Mumbai sponsor account. It sends 0.10 fUSD, grants a limited fee allowance for ten minutes, and prints the sponsor and demo recipient addresses for the payment form.
+
+The wallet signs in the browser. It keeps keys and payment activity in memory for the session. Import the testnet recovery phrase to return to the same account. The sponsor command is operator-run and the funds and fees are testnet only. To reproduce the standalone chain proof, run `pnpm ts sponsored-payment.ts --broadcast`. See [the recorded proof](docs/EVIDENCE.md#sponsored-first-payment-on-diana).

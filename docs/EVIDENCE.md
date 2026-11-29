@@ -133,3 +133,5 @@ A newly generated account was funded with 0.10 fUSD and held zero QOR before and
 | Sponsored PQ registration | [DCC63906…](https://explore.qore.network/tx/DCC63906103C02980062CFC07B05D450D7857FEB5C68FF06D753985C093A242E) |
 | Confirmed 0.10 fUSD payment, 0.0375 QOR network fee | [93C8AE1D…](https://explore.qore.network/tx/93C8AE1DCEE221EC56E319414D4912AF24383432396B598B6087D8A69C82403E) |
 | Revoke | [6480C177…](https://explore.qore.network/tx/6480C177F00D793674C22A786699E18EBFCCDC6DCE6F85DE89BCE104F25C8F37) |
+
+The wallet UI repeated the test with a browser-generated account and a separate operator-provisioned grant. The [browser-signed 0.10 fUSD payment](https://explore.qore.network/tx/D0897A96363D6022BF3E878F7C73CEECE208735EA5578BCEAF866B4CF9CB7853) succeeded and names the sponsor as fee granter for 0.0375 QOR.

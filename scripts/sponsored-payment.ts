@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { AllowedMsgAllowance, BasicAllowance } from "cosmjs-types/cosmos/feegrant/v1beta1/feegrant";
-import { Chain, FUSD_DENOM, QOR_DENOM, identityFromMnemonic, msg, newMnemonic, registerPqcKey } from "@travelseal/core";
+import { Chain, FUSD_DENOM, QOR_DENOM, identityFromMnemonic, msg, newMnemonic, qorToEvm, registerPqcKey } from "@travelseal/core";
 import { loadIdentity } from "./lib/secrets.js";
 
 if (!process.argv.includes("--broadcast")) throw new Error("Pass --broadcast to run the test on Diana.");
@@ -8,18 +8,23 @@ if (!process.argv.includes("--broadcast")) throw new Error("Pass --broadcast to 
 const chain = new Chain();
 const sponsor = (await loadIdentity("vasp-mumbai")).account;
 const recipient = (await loadIdentity("vasp-singapore")).account;
-const payer = await identityFromMnemonic("vasp-mumbai", newMnemonic());
-const address = payer.account.cosmos;
+const walletArg = process.argv.indexOf("--wallet");
+const wallet = walletArg === -1 ? undefined : process.argv[walletArg + 1];
+if (walletArg !== -1 && (!wallet?.startsWith("qor1") || !qorToEvm(wallet))) throw new Error("Provide a Diana wallet address after --wallet.");
+const payer = wallet ? undefined : await identityFromMnemonic("vasp-mumbai", newMnemonic());
+const address = wallet ?? payer!.account.cosmos;
 const send = (fromAddress: string, toAddress: string, amount: string) =>
   msg.bank.send({ fromAddress, toAddress, amount: [{ denom: FUSD_DENOM, amount }] });
 
 const registration = await chain.pqcAccount(address);
-assert.equal(registration.found, false);
+if (!wallet) assert.equal(registration.found, false);
 const funding = await chain.send(sponsor, [send(sponsor.cosmos, address, "100000")], { gas: 250_000 });
 const before = await chain.balances(address);
-assert.equal(before[QOR_DENOM] ?? 0n, 0n);
-assert.equal(before[FUSD_DENOM], 100_000n);
-console.log("Fresh payer:", address, "fUSD funding:", funding.hash);
+if (!wallet) {
+  assert.equal(before[QOR_DENOM] ?? 0n, 0n);
+  assert.equal(before[FUSD_DENOM], 100_000n);
+}
+console.log("Payer:", address, "fUSD funding:", funding.hash);
 
 const basic = BasicAllowance.encode(BasicAllowance.fromPartial({
   spendLimit: [{ denom: QOR_DENOM, amount: "250000" }],
@@ -35,6 +40,8 @@ const grant = await chain.send(sponsor, [msg.feegrant.grant({
   allowance: { typeUrl: "/cosmos.feegrant.v1beta1.AllowedMsgAllowance", value: allowed },
 })], { gas: 400_000 });
 console.log("Bounded fee grant:", grant.hash);
+console.log("Sponsor:", sponsor.cosmos, "Demo recipient:", recipient.cosmos);
+if (!payer) process.exit(0);
 try {
   const registered = await registerPqcKey(chain, payer, sponsor.cosmos);
   assert.equal(registered.kind, "done");
