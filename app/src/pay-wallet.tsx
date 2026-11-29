@@ -3,6 +3,7 @@ import { Chain, FUSD_DENOM, GAS_PRICE_UQOR, QOR_DENOM, identityFromMnemonic, msg
 import { errorLine, fusd, toBaseUnits } from "@/lib/session"
 import { BrandMark } from "@/components/travelseal/brand"
 import { PayActivity, type Payment } from "./pay-activity"
+import { hasVault, saveVault, unlockVault } from "./wallet-vault"
 import "./customer.css"
 
 const chain = new Chain("/lcd")
@@ -17,7 +18,8 @@ const isAddress = (address: string) => {
 export function PayWallet() {
   const [identity, setIdentity] = useState<Identity>()
   const [backup, setBackup] = useState("")
-  const [importing, setImporting] = useState(false)
+  const [opening, setOpening] = useState<"create" | "import" | "unlock">(() => hasVault() ? "unlock" : "create")
+  const [password, setPassword] = useState("")
   const [phrase, setPhrase] = useState("")
   const [balance, setBalance] = useState<Record<string, bigint>>()
   const [recipient, setRecipient] = useState("")
@@ -40,8 +42,11 @@ export function PayWallet() {
 
   async function openWallet(mnemonic: string, created: boolean) {
     const account = await identityFromMnemonic("vasp-mumbai", mnemonic)
+    if (opening !== "unlock") await saveVault(mnemonic, password)
     setIdentity(account)
+    setOpening("unlock")
     setPhrase("")
+    setPassword("")
     if (created) setBackup(mnemonic)
     setBalance(await chain.balances(account.account.cosmos))
   }
@@ -85,12 +90,30 @@ export function PayWallet() {
     <main className="ts-shell ts-tracker">
       <h1>Pay with fUSD</h1>
       <p>Send stablecoins from your own wallet. A sponsor covers the network fee in QOR.</p>
-      {!identity ? <div className="ts-actions">
-        <button className="ts-button" disabled={busy} onClick={() => act(() => openWallet(newMnemonic(), true))}>Create testnet wallet</button>
-        <button className="ts-button ts-secondary" disabled={busy} onClick={() => setImporting(!importing)}>Import testnet wallet</button>
-      </div> : <>
+      {!identity ? <form onSubmit={event => {
+        event.preventDefault()
+        void act(async () => {
+          const mnemonic = opening === "unlock" ? await unlockVault(password) : opening === "import" ? phrase.trim() : newMnemonic()
+          await openWallet(mnemonic, opening === "create")
+        })
+      }}>
+        {opening === "import" && <label>Testnet recovery phrase<input type="password" autoComplete="off" required value={phrase} onChange={event => setPhrase(event.target.value)} /></label>}
+        <label>Wallet password<input type="password" autoComplete={opening === "unlock" ? "current-password" : "new-password"} minLength={opening === "unlock" ? undefined : 12} required value={password} onChange={event => setPassword(event.target.value)} /></label>
+        <div className="ts-actions">
+          <button className="ts-button" disabled={busy}>{opening === "unlock" ? "Unlock wallet" : opening === "import" ? "Import wallet" : "Create testnet wallet"}</button>
+          {!hasVault() && <button type="button" className="ts-button ts-secondary" disabled={busy} onClick={() => setOpening(opening === "import" ? "create" : "import")}>{opening === "import" ? "Create instead" : "Import testnet wallet"}</button>}
+        </div>
+      </form> : <>
+        <button className="ts-button ts-secondary" disabled={busy || !!backup} onClick={() => {
+          setIdentity(undefined)
+          setReview(undefined)
+          setPayments([])
+          setBackup("")
+          setError("")
+          setNotice("")
+        }}>Lock wallet</button>
         {backup && <section className="ts-history"><h2>Back up your wallet</h2>
-          <p>Write down this testnet recovery phrase. You’ll need it to reopen the account after leaving this page.</p>
+          <p>Write down this testnet recovery phrase. You’ll need it if you forget your password or lose this browser’s vault.</p>
           <p className="ts-break"><code>{backup}</code></p>
           <button className="ts-button ts-secondary" onClick={() => setBackup("")}>I saved my recovery phrase</button>
         </section>}
@@ -135,10 +158,6 @@ export function PayWallet() {
         </section>
         <PayActivity chain={chain} address={identity.account.cosmos} payments={payments} revision={activityRevision} />
       </>}
-      {importing && !identity && <form onSubmit={event => { event.preventDefault(); void act(() => openWallet(phrase.trim(), false)) }}>
-        <label>Testnet recovery phrase<input type="password" autoComplete="off" required value={phrase} onChange={e => setPhrase(e.target.value)} /></label>
-        <button className="ts-button" disabled={busy}>Open wallet</button>
-      </form>}
       {notice && <p role="status">{notice}</p>}
       {error && <p className="ts-error" role="alert">{error}</p>}
     </main>
