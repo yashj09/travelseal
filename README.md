@@ -1,6 +1,6 @@
 # TravelSeal
 
-[Landing page](https://travelseal.vercel.app) · [Try a guided transfer](https://travelseal.vercel.app/demo)
+[Landing page](https://travelseal.vercel.app) · [Track a transfer](https://travelseal.vercel.app/demo) · [Try a guided transfer](https://travelseal.vercel.app/lab)
 
 Travel-rule data between exchanges, sealed so a copy taken today stays unreadable after Q-Day.
 
@@ -47,12 +47,12 @@ pnpm ts shred.ts q3 --yes # end of retention: remove auditor-q3's ML-KEM key on 
 ## App
 
 ```sh
-pnpm app                  # vite dev on 127.0.0.1; serves the demo keys from .secrets/ to localhost only
+pnpm app                  # vite dev on 127.0.0.1; open /lab for live exchanges; demo keys stay on localhost
 pnpm --filter @travelseal/app e2e:flow     # tracks a live send through the receiver’s signed decision
 pnpm --filter @travelseal/app e2e:screens  # Auditor and Q-Day, in live mode or against a production build (replay)
 ```
 
-On the public demo, review a sample transfer, compare public, receiver and quarterly auditor access, then confirm the simulation. Choose a smaller deposit to see a rejection and retry with matching amounts. The simulator uses temporary browser keys. Inbox and Auditor read testnet records. Locally, confirming a transfer runs both demo exchanges and links the post, deposit and signed answer to their explorer receipts. REST goes through a same-origin `/lcd` rewrite (`app/vercel.json`) because the public REST endpoint sends no CORS headers.
+The tracker at `/demo` accepts a testnet deposit transaction hash, offers two live examples, and can look up recent transfers for a connected QoreX testnet account. The lab at `/lab` runs the original demo. In the public lab, review a sample transfer, compare public, receiver and quarterly auditor access, then confirm the simulation. Choose a smaller deposit to see a rejection and retry with matching amounts. The simulator uses temporary browser keys. Inbox and Auditor read testnet records. Locally, confirming a transfer runs both demo exchanges and links the post, deposit and signed answer to their explorer receipts. REST goes through a same-origin `/lcd` rewrite (`app/vercel.json`) to keep the same request path in development and production.
 
 | Auditor | Q-Day |
 |---|---|

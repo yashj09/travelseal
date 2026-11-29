@@ -4,7 +4,7 @@ import { chromium } from "playwright"
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
-  await page.goto(process.argv[2] ?? "https://travelseal.vercel.app/demo")
+  await page.goto(process.argv[2] ?? "https://travelseal.vercel.app/lab")
   await page.getByText("Replay mode", { exact: true }).waitFor()
   const button = (name) => page.getByRole("button", { name, exact: true })
   await page.getByLabel(/20% smaller/).check()

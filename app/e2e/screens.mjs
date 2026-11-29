@@ -1,7 +1,7 @@
 import { chromium } from "playwright"
 
 /** Auditor and Q-Day screens. Live mode (vite dev) opens records; replay mode (production build) must show only the public trail. */
-const [url = "http://127.0.0.1:5179/", dir = "/tmp"] = process.argv.slice(2)
+const [url = "http://127.0.0.1:5179/lab", dir = "/tmp"] = process.argv.slice(2)
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } })
 const errors = []
@@ -25,7 +25,7 @@ await page.screenshot({ path: `${dir}/${live ? "live" : "replay"}-qday.png`, ful
 
 if (!live) {
   await page.getByRole("tab", { name: "Send" }).click()
-  console.log("send in replay:", await page.getByText("Sending needs the demo keys").isVisible())
+  console.log("send in replay:", await page.getByText("Browser simulation").isVisible())
   const keys = await page.request.get(new URL("/__dev/keys", url).toString())
   console.log("dev keys endpoint in production build:", keys.status(), (await keys.text()).includes("vasp") ? "LEAKS KEYS" : "no keys")
 }

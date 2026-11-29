@@ -8,7 +8,7 @@ import { chromium } from "playwright"
  * voiceover talks. Writes on chain with the demo keys. Usage: node e2e/record.mjs <out dir> [url]
  * Scenes: send + accept, send tampered + reject, Q4 audit, simulated Q-Day. Output: walkthrough.webm (+ .mp4 if ffmpeg exists).
  */
-const [out = "/tmp/travelseal-video", url = "http://127.0.0.1:5179/"] = process.argv.slice(2)
+const [out = "/tmp/travelseal-video", url = "http://127.0.0.1:5179/lab"] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
 const size = { width: 1440, height: 900 }
 const browser = await chromium.launch()

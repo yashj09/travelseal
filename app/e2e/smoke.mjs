@@ -1,7 +1,7 @@
 import { chromium } from "playwright"
 
 /** Loads the running app, reports console errors, and checks the Inbox lists deposits read from chain. Usage: node e2e/smoke.mjs [url] */
-const url = process.argv[2] ?? "http://127.0.0.1:5179/"
+const url = process.argv[2] ?? "http://127.0.0.1:5179/lab"
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 const errors = []

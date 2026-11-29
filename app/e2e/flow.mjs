@@ -4,7 +4,7 @@ import { chromium } from "playwright"
  * Drives a full live round trip through the UI: Send 0.5 fUSD as Mumbai, then verify Singapore’s signed decision.
  * Writes on chain with the demo keys. Usage: node e2e/flow.mjs [url] [screenshot dir] [same|less]
  */
-const [url = "http://127.0.0.1:5179/", dir = "/tmp", landing = "same"] = process.argv.slice(2)
+const [url = "http://127.0.0.1:5179/lab", dir = "/tmp", landing = "same"] = process.argv.slice(2)
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 const errors = []
