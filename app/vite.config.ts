@@ -4,6 +4,8 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 
+import { devSponsor } from "./dev-sponsor.js"
+
 const REST = "https://api-testnet.qore.host"
 
 /**
@@ -30,7 +32,7 @@ function devKeys(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), devKeys()],
+  plugins: [react(), tailwindcss(), devKeys(), devSponsor()],
   resolve: { alias: { "@": resolve(import.meta.dirname, "./src") } },
   define: { global: "globalThis" },
   server: {

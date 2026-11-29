@@ -68,6 +68,6 @@ MIT
 
 ### Sponsored wallet prototype
 
-Run `pnpm app` and open `/pay-wallet` on the local server. Create a Diana wallet and back up its testnet-only recovery phrase. From the repo, run `pnpm ts sponsored-payment.ts --broadcast --wallet <your-qor-address>` using the existing local Mumbai sponsor account. It sends 0.10 fUSD, grants a limited fee allowance for ten minutes, and prints the sponsor and demo recipient addresses for the payment form.
+Run `pnpm app` and open `/pay-wallet` on the local server. Create a Diana wallet and back up its testnet-only recovery phrase. Select **Prepare demo payment** to fund the wallet with 0.10 fUSD, obtain a ten-minute fee grant, and prefill the demo recipient. Review and approve in the wallet. The local server provisions one demo per run. For manual provisioning, use `pnpm ts sponsored-payment.ts --broadcast --wallet <your-qor-address>` from the repo.
 
-The wallet signs in the browser. It keeps keys and payment activity in memory for the session. Import the testnet recovery phrase to return to the same account. The sponsor command is operator-run and the funds and fees are testnet only. To reproduce the standalone chain proof, run `pnpm ts sponsored-payment.ts --broadcast`. See [the recorded proof](docs/EVIDENCE.md#sponsored-first-payment-on-diana).
+The wallet signs in the browser. It keeps keys and payment activity in memory for the session. Import the testnet recovery phrase to return to the same account. The sponsor runs only on the local development server and the funds and fees are testnet only. To reproduce the standalone chain proof, run `pnpm ts sponsored-payment.ts --broadcast`. See [the recorded proof](docs/EVIDENCE.md#sponsored-first-payment-on-diana).

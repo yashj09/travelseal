@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { AllowedMsgAllowance, BasicAllowance } from "cosmjs-types/cosmos/feegrant/v1beta1/feegrant";
+import { grantDemoFees } from "./lib/demo-sponsor.js";
 import { Chain, FUSD_DENOM, QOR_DENOM, identityFromMnemonic, msg, newMnemonic, qorToEvm, registerPqcKey } from "@travelseal/core";
 import { loadIdentity } from "./lib/secrets.js";
 
@@ -26,22 +26,13 @@ if (!wallet) {
 }
 console.log("Payer:", address, "fUSD funding:", funding.hash);
 
-const basic = BasicAllowance.encode(BasicAllowance.fromPartial({
-  spendLimit: [{ denom: QOR_DENOM, amount: "250000" }],
-  expiration: { seconds: BigInt(Math.floor(Date.now() / 1000) + 600), nanos: 0 },
-})).finish();
-const allowed = AllowedMsgAllowance.encode({
-  allowance: { typeUrl: "/cosmos.feegrant.v1beta1.BasicAllowance", value: basic },
-  allowedMessages: ["/qorechain.pqc.v1.MsgRegisterPQCKeyV2", "/cosmos.bank.v1beta1.MsgSend"],
-}).finish();
-const grant = await chain.send(sponsor, [msg.feegrant.grant({
-  granter: sponsor.cosmos,
-  grantee: address,
-  allowance: { typeUrl: "/cosmos.feegrant.v1beta1.AllowedMsgAllowance", value: allowed },
-})], { gas: 400_000 });
+const grant = await grantDemoFees(chain, sponsor, address);
 console.log("Bounded fee grant:", grant.hash);
 console.log("Sponsor:", sponsor.cosmos, "Demo recipient:", recipient.cosmos);
-if (!payer) process.exit(0);
+if (!payer) {
+  console.log(JSON.stringify({ sponsor: sponsor.cosmos, recipient: recipient.cosmos }));
+  process.exit(0);
+}
 try {
   const registered = await registerPqcKey(chain, payer, sponsor.cosmos);
   assert.equal(registered.kind, "done");

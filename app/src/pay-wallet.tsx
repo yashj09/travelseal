@@ -44,6 +44,19 @@ export function PayWallet() {
     setBalance(await chain.balances(account.account.cosmos))
   }
 
+  async function prepareDemo() {
+    if (!identity) return
+    const address = identity.account.cosmos
+    const response = await fetch(`/__dev/sponsor?address=${encodeURIComponent(address)}`, { method: "POST" })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error ?? "Could not arrange sponsorship.")
+    setSponsor(result.sponsor)
+    setRecipient(result.recipient)
+    setAmount("0.1")
+    setBalance(await chain.balances(address))
+    setNotice("Demo funds and fee sponsorship are ready. Review the payment below.")
+  }
+
   async function approve() {
     if (!identity || !review) return
     const address = identity.account.cosmos
@@ -83,6 +96,7 @@ export function PayWallet() {
           {balance && <p>{fusd(balance[QOR_DENOM] ?? 0n)} QOR</p>}
           <p className="ts-break">Receive at <code>{identity.account.cosmos}</code></p>
           <div className="ts-actions">
+            {import.meta.env.DEV && <button className="ts-button" disabled={busy || !!backup || !!sponsor} onClick={() => act(prepareDemo)}>Prepare demo payment</button>}
             <button className="ts-button ts-secondary" onClick={() => act(async () => {
               await navigator.clipboard.writeText(identity.account.cosmos)
               setNotice("Receive address copied")
