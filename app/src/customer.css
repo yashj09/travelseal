@@ -1,0 +1,55 @@
+.ts-site {
+  --ts-unit: 4px;
+  --ts-paper: #fbfcf8;
+  --ts-ink: #16372f;
+  --ts-muted: #4b635a;
+  --ts-line: #d0ded5;
+  --ts-green: #126048;
+  min-height: 100svh;
+  color-scheme: light;
+  background: var(--ts-paper);
+  color: var(--ts-ink);
+  font: 1rem/1.55 "Geist Variable", sans-serif;
+}
+.ts-shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto }
+.ts-header, .ts-footer, .ts-header nav, .ts-brand, .ts-actions, .ts-search, .ts-examples { display: flex; align-items: center; gap: calc(4 * var(--ts-unit)) }
+.ts-header,.ts-footer { justify-content: space-between; padding-block: 16px; border-bottom: 1px solid var(--ts-line) }
+.ts-brand { gap: 8px; font-size: 1.25rem; font-weight: 700 }
+.ts-brand svg { inline-size: 32px; block-size: 32px; padding: 3px; background: var(--ts-green); color: white; border-radius: 8px }
+.ts-header a:hover,.ts-examples a:hover,.ts-footer a:hover { text-decoration: underline }
+.ts-hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 48px; padding-block: 64px }
+.ts-kicker { font-size: .875rem; color: var(--ts-green); font-weight: 650 }
+.ts-site h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; font-weight: 650; letter-spacing: -.055em; margin-block: 12px 16px }
+.ts-site h2 { font-size: 1.5rem; font-weight: 650; margin-bottom: 8px }
+.ts-site p { color: var(--ts-muted) }
+.ts-site a:focus-visible,.ts-site button:focus-visible,.ts-site input:focus-visible,.ts-site summary:focus-visible { outline: 3px solid #197a5c; outline-offset: 3px }
+.ts-actions { flex-wrap: wrap; margin-top: 24px; gap: 8px }
+.ts-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--ts-green); background: var(--ts-green); color: white; border-radius: 8px; font-weight: 600; cursor: pointer }
+.ts-button:hover { filter: brightness(.92) }
+.ts-button:disabled { opacity: .6; cursor: wait }
+.ts-secondary { color: var(--ts-green); background: white; border-color: var(--ts-line) }
+.ts-receipt { background: white; border: 1px solid var(--ts-line); border-radius: 16px; padding: 24px; box-shadow: 0 12px 32px #16372f0d; overflow-wrap: anywhere }
+.ts-receipt header { display: grid; border-bottom: 1px solid var(--ts-line); padding-bottom: 16px; margin-bottom: 16px }
+.ts-receipt header span,.ts-receipt details { font-size: .875rem }
+.ts-receipt header strong { font-size: 2rem; letter-spacing: -.06em }
+.ts-step { display: flex; gap: 12px; margin-block: 16px }
+.ts-step svg { flex-shrink: 0; width: 20px; color: var(--ts-green); margin-top: 2px }
+.ts-step.ts-attention svg { color: #925400 }
+.ts-receipt details { border-top: 1px solid var(--ts-line); padding-top: 12px }
+.ts-receipt details a,.ts-examples a { display: inline-flex; gap: 4px; align-items: center; color: var(--ts-green); margin-right: 12px }
+.ts-site summary { cursor: pointer }
+.ts-break { overflow-wrap: anywhere }
+.ts-tracker { max-width: 720px; margin-inline: auto; padding-block: 48px }
+.ts-tracker form { margin-top: 24px }
+.ts-search { gap: 8px; margin-top: 8px }
+.ts-search input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--ts-line); background: white; border-radius: 8px }
+.ts-examples { flex-wrap: wrap; margin-block: 16px 24px; font-size: .875rem; gap: 8px }
+.ts-site .ts-error { color: #9b281e }
+.ts-explain { padding: 24px 0 48px; border-top: 1px solid var(--ts-line); max-width: 64ch }
+.ts-footer { border-top: 1px solid var(--ts-line); border-bottom: 0; font-size: .875rem }
+@media (max-width: 720px) {
+  .ts-shell { width: calc(100% - 32px) }
+  .ts-hero { grid-template-columns: 1fr; gap: 24px; padding-block: 32px }
+  .ts-search { flex-wrap: wrap }
+  .ts-receipt { padding: 16px }
+}

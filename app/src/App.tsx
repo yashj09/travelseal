@@ -26,7 +26,7 @@ export function App() {
   return (
     <div className="wallet-shell">
       <header className="wallet-header">
-        <a className="wallet-brand" href="/welcome/index.html"><BrandMark />TravelSeal</a>
+        <a className="wallet-brand" href="/"><BrandMark />TravelSeal</a>
         <span className="wallet-mode">{mode.kind === "live" ? "Live demo keys" : mode.kind === "replay" ? "Replay mode" : "Connecting"}</span>
       </header>
       <main className="wallet-main">

@@ -1,8 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
-    { "src": "^/$", "dest": "/welcome/index.html" },
-    { "src": "^/demo/?$", "dest": "/index.html" },
+    { "src": "^/(demo|lab)/?$", "dest": "/index.html" },
     { "src": "^/lcd/(.*)$", "dest": "https://api-testnet.qore.host/$1" },
     { "handle": "filesystem" }
   ]
