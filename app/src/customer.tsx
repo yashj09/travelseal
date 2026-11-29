@@ -3,6 +3,7 @@ import { ArrowUpRight, CircleCheck, Clock, ShieldAlert } from "lucide-react"
 import { EXPLORER, FUSD_DENOM, observeTransfer, qorToEvm } from "@travelseal/core"
 import { BrandMark } from "@/components/travelseal/brand"
 import { errorLine, fusd, useSession } from "@/lib/session"
+import { WalletHistory } from "./wallet-history"
 import "./customer.css"
 
 export const trackerUrl = (hash: string) => `/demo?tx=${encodeURIComponent(hash)}`
@@ -99,6 +100,7 @@ function Tracker() {
     {loading && <p role="status">Checking deposit and exchange record…</p>}
     {error && <p role="alert" className="ts-error">{error}</p>}
     {receipt && <ReceiptCard key={receipt.hash} receipt={receipt} />}
+    <WalletHistory receiptUrl={trackerUrl} />
   </section>
 }
 

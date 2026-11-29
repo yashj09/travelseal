@@ -53,3 +53,8 @@
   .ts-search { flex-wrap: wrap }
   .ts-receipt { padding: 16px }
 }
+.ts-history { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--ts-line) }
+.ts-history .ts-actions { margin-block: 12px }
+.ts-history ul { margin-top: 16px }
+.ts-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 12px; border-bottom: 1px solid var(--ts-line) }
+.ts-history a { color: var(--ts-green); text-decoration: underline }
