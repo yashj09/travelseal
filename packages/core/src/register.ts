@@ -10,7 +10,7 @@ export type StepOutcome = { kind: "done"; tx: TxResult } | { kind: "already" };
  * Register the account's ML-DSA-87 key with proof of possession. Idempotent: the chain charges the fee even when it
  * refuses a second registration, so we read first and only send when nothing is registered.
  */
-export async function registerPqcKey(chain: Chain, id: Identity): Promise<StepOutcome> {
+export async function registerPqcKey(chain: Chain, id: Identity, feeGranter?: string): Promise<StepOutcome> {
   const status = await chain.pqcAccount(id.account.cosmos);
   if (status.found) {
     if (!status.publicKey || !equalBytes(status.publicKey, id.account.pqc.publicKey))
@@ -20,7 +20,7 @@ export async function registerPqcKey(chain: Chain, id: Identity): Promise<StepOu
   const proofOfPossession = signProofOfPossession({ chainId: CHAIN_ID, account: id.account.cosmos, keypair: id.account.pqc });
   const message = buildRegisterPqcKeyMsg(id.account.cosmos, { pqcKeypair: id.account.pqc, proofOfPossession });
   // The first registration is the one message the chain accepts classical-only.
-  return { kind: "done", tx: await chain.send(id.account, [message], { gas: 900_000, mode: "classical" }) };
+  return { kind: "done", tx: await chain.send(id.account, [message], { gas: 900_000, mode: "classical", feeGranter }) };
 }
 
 /** Publish the QoreSeal ML-KEM-1024 key in the on-chain registry. Idempotent. Must be hybrid-signed. */

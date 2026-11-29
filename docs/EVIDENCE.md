@@ -121,3 +121,15 @@ Appended by the scripts as each step runs. Times are UTC.
 | 2026-11-25T18:37:33 | accept record: open EVM window | vasp-singapore, scoped to the ledger, 1 tx (hybrid-signed) | [`C9913CE02B…`](https://explore.qore.network/tx/C9913CE02B5768103DC5EC5EA590C13A16031B60F0C693FE6700703689F289FD) |
 | 2026-11-25T18:37:36 | accept record | answer: ML-DSA-87 signature checked on chain by pqcVerify, gas 241180 | [`0x42f43255…`](https://explore.qore.network/tx/0x42f43255993b2be7dd88001be9f0ce7082ebe9df894e98c9069d34bb16b31d62) |
 | 2026-11-25T18:37:40 | accept record: close EVM window | vasp-singapore | [`F623C40FDB…`](https://explore.qore.network/tx/F623C40FDB14871E92ED5FBEB75B61FFAC8456FF1F511ECA6A8ADEEAC2296950) |
+
+## Sponsored first payment on Diana
+
+A newly generated account was funded with 0.10 fUSD and held zero QOR before and after the payment. Its own keys authorized both the ML-DSA registration and the hybrid payment. The fee sponsor granted at most 0.25 QOR for registration and native sends for ten minutes, then revoked the grant.
+
+| Step | Transaction |
+|---|---|
+| fUSD funding | [27242B79…](https://explore.qore.network/tx/27242B79832385A188E3CFA57EBA343268CA1D37ABF35D4F4B188E8523DB5AAE) |
+| Bounded fee grant | [0165A2DE…](https://explore.qore.network/tx/0165A2DE587516145CF58559AB776912736F7DCA8D80738857840C4E0BD2EADA) |
+| Sponsored PQ registration | [DCC63906…](https://explore.qore.network/tx/DCC63906103C02980062CFC07B05D450D7857FEB5C68FF06D753985C093A242E) |
+| Confirmed 0.10 fUSD payment, 0.0375 QOR network fee | [93C8AE1D…](https://explore.qore.network/tx/93C8AE1DCEE221EC56E319414D4912AF24383432396B598B6087D8A69C82403E) |
+| Revoke | [6480C177…](https://explore.qore.network/tx/6480C177F00D793674C22A786699E18EBFCCDC6DCE6F85DE89BCE104F25C8F37) |

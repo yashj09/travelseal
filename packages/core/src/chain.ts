@@ -128,12 +128,12 @@ export class Chain {
   async send(
     account: UnifiedAccount,
     messages: EncodeObject[],
-    opts: { gas: number; memo?: string; mode?: "hybrid" | "classical" } ,
+    opts: { gas: number; memo?: string; mode?: "hybrid" | "classical"; feeGranter?: string } ,
   ): Promise<TxResult> {
     const seq = await this.accountSequence(account.cosmos);
     if (!seq) throw new Error(`account ${account.cosmos} does not exist on chain yet (fund it first)`);
     const signer = new EthNativeSigner(account, { signMode: opts.mode ?? "hybrid", rest: this.rest, fetch: this.fetchImpl });
-    const fee = { amount: [{ denom: "uqor", amount: String(Math.ceil(opts.gas * GAS_PRICE_UQOR)) }], gas: String(opts.gas) };
+    const fee = { amount: [{ denom: "uqor", amount: String(Math.ceil(opts.gas * GAS_PRICE_UQOR)) }], gas: String(opts.gas), granter: opts.feeGranter };
     let out: Awaited<ReturnType<EthNativeSigner["signAndBroadcast"]>>;
     try {
       out = await signer.signAndBroadcast(this.broadcaster(), {
