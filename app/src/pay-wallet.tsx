@@ -4,6 +4,7 @@ import { errorLine, fusd, toBaseUnits } from "@/lib/session"
 import { BrandMark } from "@/components/travelseal/brand"
 import { PayActivity, type Payment } from "./pay-activity"
 import { hasVault, saveVault, unlockVault } from "./wallet-vault"
+import { ReceiveQr, ScanQr } from "./pay-qr"
 import "./customer.css"
 
 const chain = new Chain("/lcd")
@@ -121,6 +122,7 @@ export function PayWallet() {
           <h2>{balance ? `${fusd(balance[FUSD_DENOM] ?? 0n)} fUSD` : "Wallet balance"}</h2>
           {balance && <p>{fusd(balance[QOR_DENOM] ?? 0n)} QOR</p>}
           <p className="ts-break">Receive at <code>{identity.account.cosmos}</code></p>
+          <details><summary>Show receive QR</summary><ReceiveQr address={identity.account.cosmos} /></details>
           <div className="ts-actions">
             {import.meta.env.DEV && <button className="ts-button" disabled={busy || !!backup || !!sponsor} onClick={() => act(prepareDemo)}>Prepare demo payment</button>}
             <button className="ts-button ts-secondary" onClick={() => act(async () => {
@@ -151,6 +153,7 @@ export function PayWallet() {
             setReview({ recipient: recipient.trim(), sponsor: sponsor.trim(), units })
           }}>
             <label>Recipient<input required value={recipient} onChange={e => setRecipient(e.target.value)} /></label>
+            <ScanQr onAddress={setRecipient} validate={isAddress} />
             <label>Amount in fUSD<input required inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} /></label>
             <label>Fee sponsor address<input required value={sponsor} onChange={e => setSponsor(e.target.value)} /></label>
             <button className="ts-button" disabled={busy || !!backup}>Review payment</button>
