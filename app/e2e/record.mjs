@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { mkdirSync, readdirSync, renameSync } from "node:fs"
+import { mkdirSync, renameSync } from "node:fs"
 import { join } from "node:path"
 import { chromium } from "playwright"
 
@@ -41,6 +41,14 @@ if (await create.isVisible().catch(() => false)) {
   await go("send")
   await pause(4000)
 }
+mark("to: an address with no key")
+const toField = page.getByLabel("To")
+const exchange = await toField.inputValue()
+await toField.fill("qor10gwyu2ua3uaxchstr5h54rrwnv7477spxkmprv")
+await page.getByText("No TravelSeal exchange has registered a key").waitFor()
+await pause(4500)
+await toField.fill(exchange)
+await pause(2500)
 mark("send: honest")
 await page.getByLabel("Amount (fUSD)").fill("1")
 await pause(2500)
@@ -78,7 +86,7 @@ mark("end")
 
 await context.close()
 await browser.close()
-const webm = readdirSync(out).filter((f) => f.endsWith(".webm") && f !== "walkthrough.webm").map((f) => join(out, f))[0]
+const webm = await page.video().path() // this run's own file, never a leftover from an earlier run
 const final = join(out, "walkthrough.webm")
 renameSync(webm, final)
 try {

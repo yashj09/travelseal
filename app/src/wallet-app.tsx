@@ -105,6 +105,7 @@ function SendFlow() {
   const { visitor, create } = useVisitor()
   const [amount, setAmount] = useState("1")
   const [mismatch, setMismatch] = useState(false)
+  const [to, setTo] = useState(EXCHANGE.address)
   const [balance, setBalance] = useState<{ fusd: string; qor: string }>()
   const [live, setLive] = useState<{ amount: string; steps: TrackStep[]; outcome: "waiting" | "accepted" | "held" }>()
   const [error, setError] = useState<string>()
@@ -148,7 +149,8 @@ function SendFlow() {
 
   const units = toBaseUnits(amount)
   const sent = units && mismatch ? ((BigInt(units) * 8n) / 10n).toString() : units
-  const ok = !!units && !!sent && sent !== "0"
+  const toExchange = to.trim() === EXCHANGE.address
+  const ok = !!units && !!sent && sent !== "0" && toExchange
 
   const step = (i: number, patch: Partial<TrackStep>) => setLive((l) => (l ? { ...l, steps: l.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) } : l))
 
@@ -196,15 +198,22 @@ function SendFlow() {
         <CardHeader>
           <CardTitle>Send to an exchange</CardTitle>
           <CardDescription>
-            Paying Wei Ling Tan’s account at {EXCHANGE.name}. Balance <span className="font-mono">{balance ? `${balance.fusd} fUSD, ${balance.qor} QOR` : "…"}</span>
+            Paying Wei Ling Tan’s account. Balance <span className="font-mono">{balance ? `${balance.fusd} fUSD, ${balance.qor} QOR` : "…"}</span>
           </CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <Field data-invalid={!ok || undefined}>
+            <Field data-invalid={!toExchange || undefined}>
+              <FieldLabel htmlFor="to">To</FieldLabel>
+              <Input id="to" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={!toExchange || undefined} className="font-mono" spellCheck={false} autoComplete="off" />
+              <FieldDescription>
+                {toExchange ? `${EXCHANGE.name}: its TravelSeal key is registered on chain, so your identity can be sealed to it.` : "No TravelSeal exchange has registered a key at this address, so your identity can’t be sealed to it."}
+              </FieldDescription>
+            </Field>
+            <Field data-invalid={!units || undefined}>
               <FieldLabel htmlFor="amount">Amount (fUSD)</FieldLabel>
-              <Input id="amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={!ok || undefined} className="font-mono" />
-              {!ok && <FieldDescription>Enter a positive amount with up to 6 decimals.</FieldDescription>}
+              <Input id="amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={!units || undefined} className="font-mono" />
+              {!units && <FieldDescription>Enter a positive amount with up to 6 decimals.</FieldDescription>}
             </Field>
             <Field orientation="horizontal">
               <Switch id="mismatch" checked={mismatch} onCheckedChange={setMismatch} />
