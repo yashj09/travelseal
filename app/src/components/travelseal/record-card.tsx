@@ -21,7 +21,7 @@ function Party({ title, p }: { title: string; p: TravelRecord["originator"] }) {
   )
 }
 
-/** The decrypted IVMS101 subset. Only the beneficiary exchange and the quarter's auditor can ever see this. */
+/** The decrypted IVMS101 subset. Only the beneficiary exchange and the quarter’s auditor can ever see this. */
 export function RecordCard({ record, opener }: { record: TravelRecord; opener: string }) {
   return (
     <Card>

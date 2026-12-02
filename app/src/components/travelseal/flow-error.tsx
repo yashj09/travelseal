@@ -6,7 +6,7 @@ export function FlowError({ title, error }: { title: string; error?: string }) {
   return (
     <Alert variant="destructive" role="alert">
       <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{error} The step-by-step log is in the "Under the hood" panel.</AlertDescription>
+      <AlertDescription>{error} The step-by-step log is in the “Under the hood” panel.</AlertDescription>
     </Alert>
   )
 }

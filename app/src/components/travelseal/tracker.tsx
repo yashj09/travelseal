@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/session"
 import { cn } from "@/lib/utils"
 
-export type StepState = "done" | "active" | "todo" | "held"
+export type StepState = "done" | "settled" | "active" | "todo" | "held"
 
 export interface TrackStep {
   title: string
@@ -29,13 +29,14 @@ function Dot({ state }: { state: StepState }) {
     <span
       className={cn(
         "flex size-7 shrink-0 items-center justify-center rounded-full border",
-        state === "done" && "border-transparent bg-success text-success-foreground",
+        state === "done" && "border-transparent bg-primary text-primary-foreground",
+        state === "settled" && "border-transparent bg-success text-success-foreground",
         state === "held" && "border-transparent bg-warning text-warning-foreground",
         state === "active" && "border-foreground/20 bg-background",
         state === "todo" && "border-dashed bg-background text-muted-foreground",
       )}
     >
-      {state === "done" && <CheckIcon className="size-4" />}
+      {(state === "done" || state === "settled") && <CheckIcon className="size-4" />}
       {state === "held" && <TriangleAlertIcon className="size-4" />}
       {state === "active" && <Spinner className="size-4" />}
       {state === "todo" && <ClockIcon className="size-3.5" />}
@@ -55,16 +56,16 @@ export function TransferTracker(props: { title: string; amount?: string; to?: st
           {props.to && <span className="text-sm font-normal text-muted-foreground">to {props.to}</span>}
         </CardTitle>
         <CardAction>
-          <Badge variant={o.variant}>{o.label}</Badge>
+          {props.outcome === "accepted" ? <span className="stamp">Accepted</span> : <Badge variant={o.variant}>{o.label}</Badge>}
         </CardAction>
       </CardHeader>
       <CardContent>
         <ol className="flex flex-col">
-          {props.steps.map((s, i) => (
+          {props.steps.map((step, i) => ({ ...step, state: props.outcome === "accepted" && i === props.steps.length - 1 && step.state === "done" ? ("settled" as const) : step.state })).map((s, i) => (
             <li key={s.title} className="flex gap-3">
               <div className="flex flex-col items-center">
                 <Dot state={s.state} />
-                {i < props.steps.length - 1 && <span className={cn("my-1 w-px flex-1", s.state === "done" ? "bg-success/40" : "bg-border")} />}
+                {i < props.steps.length - 1 && <span className={cn("my-1 w-px flex-1", s.state === "done" || s.state === "settled" ? "bg-primary/30" : "bg-border")} />}
               </div>
               <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5 pb-5", s.state === "todo" && "text-muted-foreground")}>
                 <span className="text-sm font-medium">{s.title}</span>

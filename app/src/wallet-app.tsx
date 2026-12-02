@@ -3,7 +3,6 @@ import { ArrowRightIcon, KeyRoundIcon, LockKeyholeIcon, RouteIcon, SearchIcon, S
 import { errorLine, fusd, toBaseUnits, useSession } from "@/lib/session"
 import { EXAMPLES, EXCHANGE, amountOf, trackDeposit, type Tracked } from "@/lib/track"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -19,12 +18,11 @@ import { QdayPanel } from "@/components/travelseal/qday-panel"
 import { TransferTracker, type TrackStep } from "@/components/travelseal/tracker"
 import { FUSD_DENOM, demoRecord, newTransferId } from "@travelseal/core"
 
-function Section({ id, eyebrow, title, lead, children }: { id: string; eyebrow: string; title: string; lead?: string; children: React.ReactNode }) {
+function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="flex scroll-mt-20 flex-col gap-8 border-t py-16">
-      <header className="flex max-w-2xl flex-col gap-2">
-        <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{eyebrow}</p>
-        <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h2>
+    <section id={id} className="flex scroll-mt-20 flex-col gap-8 py-20">
+      <header className="flex max-w-2xl flex-col gap-3">
+        <h2 className="text-3xl font-semibold md:text-4xl">{title}</h2>
         {lead && <p className="text-base text-muted-foreground">{lead}</p>}
       </header>
       {children}
@@ -51,15 +49,15 @@ function useTracked(hash: string | undefined) {
 
 function TrackedCard({ hash, title }: { hash?: string; title: string }) {
   const { tracked, error, loading } = useTracked(hash)
-  if (error) return <Alert variant="destructive"><AlertTitle>Couldn't track that deposit</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>
+  if (error) return <Alert variant="destructive"><AlertTitle>Couldn’t track that deposit</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>
   if (loading || !tracked) return <Skeleton className="h-96 w-full rounded-xl" />
   return <TransferTracker title={title} {...tracked} />
 }
 
 const HOW = [
-  { icon: KeyRoundIcon, title: "Seal your identity once", body: "Your name and ID are encrypted in your browser to each exchange's post-quantum key on QoreChain. Not even TravelSeal can read them." },
-  { icon: SendIcon, title: "Send from your own wallet", body: "The sealed record rides with your deposit, bound to the exact amount and accounts, so the exchange has what the travel rule requires." },
-  { icon: RouteIcon, title: "See where it stands", body: "Follow your deposit until the exchange accepts it, or see exactly why it's held, with every step on chain." },
+  { icon: KeyRoundIcon, title: "Seal your identity once", body: "Encrypted in your browser to the exchange’s post-quantum key. Not even we can read it." },
+  { icon: SendIcon, title: "Send from your own wallet", body: "The sealed record travels with the deposit, bound to its exact amount." },
+  { icon: RouteIcon, title: "See where it stands", body: "Accepted and credited, or held with the reason, every step on chain." },
 ]
 
 function IdentityCard({ address }: { address?: string }) {
@@ -79,7 +77,7 @@ function IdentityCard({ address }: { address?: string }) {
           <span className="text-muted-foreground">Who can read it</span>
           <span>{EXCHANGE.name} and its Q4 2026 auditor. Nobody else.</span>
           <span className="text-muted-foreground">Until</span>
-          <span>The auditor's key is destroyed at the end of retention</span>
+          <span>The auditor’s key is destroyed at the end of retention</span>
           <span className="text-muted-foreground">Protection</span>
           <span>ML-KEM-1024 + X25519, safe against a future quantum computer</span>
           {address && (
@@ -96,7 +94,7 @@ function IdentityCard({ address }: { address?: string }) {
 
 const PENDING: TrackStep[] = [
   { title: "Seal your identity and attach it", detail: "Encrypting in your browser, then signing with your ML-DSA-87 key.", state: "active" },
-  { title: "Send the deposit", detail: "A hybrid-signed fUSD transfer carrying the record's id.", state: "todo" },
+  { title: "Send the deposit", detail: "A hybrid-signed fUSD transfer carrying the record’s id.", state: "todo" },
   { title: "Exchange checks your record", detail: "It opens the record against the deposit that actually landed.", state: "todo" },
   { title: "Credited", detail: "The exchange signs its answer on chain.", state: "todo" },
 ]
@@ -157,8 +155,8 @@ function SendFlow() {
           step(3, { title: "Accepted and credited", detail: "The exchange signed its acceptance on chain.", state: "done", ...(answerTx ? { hash: answerTx } : {}) })
           setLive((l) => l && { ...l, outcome: "accepted" })
         } else {
-          step(2, { title: "Exchange tried to open your record", detail: "It didn't open: the deposit that landed isn't the one you sealed.", state: "done" })
-          step(3, { title: "Held: the deposit doesn't match your record", detail: "The exchange can't credit it. Nothing about your identity was exposed.", state: "held", ...(answerTx ? { hash: answerTx } : {}) })
+          step(2, { title: "Exchange tried to open your record", detail: "It didn’t open: the deposit that landed isn’t the one you sealed.", state: "done" })
+          step(3, { title: "Held: the deposit doesn’t match your record", detail: "The exchange can’t credit it. Nothing about your identity was exposed.", state: "held", ...(answerTx ? { hash: answerTx } : {}) })
           setLive((l) => l && { ...l, outcome: "held" })
         }
       })
@@ -174,7 +172,7 @@ function SendFlow() {
         <CardHeader>
           <CardTitle>Send to an exchange</CardTitle>
           <CardDescription>
-            Paying Wei Ling Tan's account at {EXCHANGE.name}. Balance: <span className="font-mono">{balance ? `${balance.fusd} fUSD · ${balance.qor} QOR` : "…"}</span>
+            Paying Wei Ling Tan’s account at {EXCHANGE.name}. Balance <span className="font-mono">{balance ? `${balance.fusd} fUSD, ${balance.qor} QOR` : "…"}</span>
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -191,13 +189,13 @@ function SendFlow() {
           </FieldGroup>
         </CardContent>
         <CardFooter className="justify-end">
-          <Button onClick={send} disabled={!ok || !!busy}>
+          <Button size="lg" onClick={send} disabled={!ok || !!busy}>
             {busy ? <Spinner data-icon="inline-start" /> : <SendIcon data-icon="inline-start" />}
             Seal and send
           </Button>
         </CardFooter>
       </Card>
-      {error && <Alert variant="destructive"><AlertTitle>The send didn't finish</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive"><AlertTitle>The send didn’t finish</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
       {live && <TransferTracker title="Your transfer" amount={live.amount} to={EXCHANGE.name} outcome={live.outcome} steps={live.steps} />}
     </div>
   )
@@ -219,7 +217,7 @@ function Lookup() {
           <FieldLabel htmlFor="deposit">Deposit transaction hash</FieldLabel>
           <Input id="deposit" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Paste your QoreChain deposit hash" className="font-mono" />
         </Field>
-        <Button type="submit">
+        <Button type="submit" size="lg">
           <SearchIcon data-icon="inline-start" />
           Track
         </Button>
@@ -238,34 +236,34 @@ export function WalletApp() {
   const { mode } = useSession()
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col px-4 md:px-8">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background/90 py-4 backdrop-blur">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background py-4">
         <a href="#top" className="flex items-center gap-2">
           <BrandMark className="size-7" />
-          <span className="text-base font-semibold tracking-tight">TravelSeal</span>
+          <span className="text-lg font-semibold">TravelSeal</span>
         </a>
         <nav className="hidden items-center gap-1 md:flex">
-          {[["#how", "How it works"], ["#send", "Send"], ["#track", "Track"], ["#why", "Why post-quantum"]].map(([href, label]) => (
+          {[["#how", "How it works"], ["#track", "Track a deposit"], ["#why", "Why post-quantum"]].map(([href, label]) => (
             <Button key={href} variant="ghost" size="sm" render={<a href={href} />} nativeButton={false}>
               {label}
             </Button>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 sm:flex">
-          {mode.kind === "live" && <Badge variant="success">Demo wallet</Badge>}
-          <NetworkBadge />
+        <div className="flex items-center gap-3">
+          <span className="hidden text-sm text-muted-foreground lg:inline">
+            {mode.kind === "live" ? "Demo wallet on " : ""}
+            <NetworkBadge />
+          </span>
+          <Button render={<a href="#send" />} nativeButton={false}>
+            Send a transfer
+          </Button>
         </div>
       </header>
 
       <main id="top" className="flex flex-col">
-        <section className="grid items-center gap-10 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
+        <section className="desk -mx-4 grid items-center gap-12 rounded-b-2xl px-4 py-14 md:-mx-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div className="flex flex-col gap-6">
-            <Badge variant="secondary">Post-quantum travel-rule wallet · QoreChain testnet</Badge>
-            <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
-              Send crypto to an exchange without your deposit getting <em className="font-serif font-normal">stuck.</em>
-            </h1>
-            <p className="max-w-xl text-lg text-muted-foreground">
-              Exchanges must collect who sent every deposit. TravelSeal seals your identity once, attaches it to the deposit itself, and shows you where your transfer stands. Your data stays encrypted for the exchange only, even after quantum computers arrive.
-            </p>
+            <h1 className="text-5xl font-semibold md:text-6xl">Exchange deposits that never get stuck.</h1>
+            <p className="max-w-md text-lg text-muted-foreground">Seal your identity once and every deposit carries it, post-quantum.</p>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" render={<a href="#send" />} nativeButton={false}>
                 Send a transfer
@@ -276,10 +274,20 @@ export function WalletApp() {
               </Button>
             </div>
           </div>
-          <TrackedCard hash={EXAMPLES.accepted} title="A real transfer on qorechain-diana" />
+          <div className="relative flex flex-col gap-4 lg:block lg:min-h-[640px]">
+            <div className="envelope w-full max-w-[360px] lg:absolute lg:top-0 lg:left-0 lg:-rotate-3" aria-hidden>
+              <div className="envelope-window">
+                <div className="font-medium">Straits Ledger Exchange</div>
+                <div className="font-mono text-xs text-muted-foreground">Sealed with ML-KEM-1024</div>
+              </div>
+            </div>
+            <div className="w-full lg:absolute lg:top-44 lg:right-0 lg:w-[400px] lg:rotate-1">
+              <TrackedCard hash={EXAMPLES.accepted} title="A real transfer on qorechain-diana" />
+            </div>
+          </div>
         </section>
 
-        <Section id="how" eyebrow="How it works" title="Three steps, one wallet">
+        <Section id="how" title="How it works">
           <div className="grid gap-4 md:grid-cols-3">
             {HOW.map((h, i) => (
               <Card key={h.title}>
@@ -296,27 +304,27 @@ export function WalletApp() {
           </div>
         </Section>
 
-        <Section id="send" eyebrow="Your wallet" title="Seal once, send, and watch it land" lead="Everything is signed and encrypted in this browser. The panel on the right shows each step on QoreChain as it happens.">
+        <Section id="send" title="Your wallet" lead="Everything is signed and encrypted in this browser. Each step appears on the right as it lands on QoreChain.">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
             <SendFlow />
-            <div className="lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)]">
+            <div className="flex flex-col lg:sticky lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:self-start">
               <Inspector />
             </div>
           </div>
         </Section>
 
-        <Section id="track" eyebrow="Track" title="Where does my transfer stand?" lead="Paste a deposit hash. TravelSeal reads the deposit, the sealed record and the exchange's answer straight from the chain.">
+        <Section id="track" title="Where does my transfer stand?" lead="Paste a deposit hash. We read the deposit, its sealed record and the exchange’s answer from the chain.">
           <Lookup />
         </Section>
 
-        <Section id="why" eyebrow="Why post-quantum" title="Your identity stays sealed, even after Q-Day" lead="Exchanges keep these records for 5 to 7 years. Today they're usually protected with RSA, which a future quantum computer breaks. Someone who copies them now can read them then. Try it.">
+        <Section id="why" title="Sealed, even after Q-Day" lead="Exchanges keep these records for years, usually under RSA. A copy taken today opens once quantum computers break RSA. Yours doesn’t.">
           <QdayPanel />
         </Section>
       </main>
 
       <Separator />
       <footer className="flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted-foreground">
-        <span>TravelSeal · Built for Build Before Q-Day on QoreChain. Fictional identities, testnet funds.</span>
+        <span>TravelSeal, built for Build Before Q-Day on QoreChain. Fictional identities and testnet funds.</span>
         <Button variant="link" size="sm" render={<a href="https://github.com/yashj09/travelseal" target="_blank" rel="noreferrer" />} nativeButton={false}>
           GitHub
         </Button>

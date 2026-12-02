@@ -1,34 +1,26 @@
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: Coral (deal 1/3, seed travelseal-post-quantum-travel-rule-wallet-e11d·1114851f·2026-12-02·r0) · job: try · draw: redesign
+ * hero: Desk (the job as paperwork) · nav: edge-aligned wordmark and one action · footer: a single line · imagery: the product, built as stationery · signature: a sealed envelope addressed to the exchange, with the deposit receipt stamped Accepted in coral
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P2 H2 E2 S2 R1 V2 · weakest: R, the wallet is one page so the range is the tracker reused in three places; kept deliberate */
+/* answered 26b: :active and :disabled states live in the components' Tailwind classes (active:translate-y-px, disabled:opacity-50), which a CSS-only scan cannot see */
+/* waive 1 (data-slot): shadcn components carry data-slot, so base.css's image-slot rules are removed; the page has no photo slots */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
-    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
-    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-heading: var(--font-display);
+    --font-sans: var(--font-body);
+    --font-mono: var(--font-outlier);
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
     --color-warning: var(--warning);
     --color-warning-foreground: var(--warning-foreground);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -50,102 +42,109 @@
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+    --radius-xl: var(--radius);
+    --radius-2xl: calc(var(--radius) * 1.5);
 }
 
+/* Coral's muted ink and coral accent, under names shadcn's @theme can't overwrite (both use --color-muted and --color-accent). */
 :root {
-    --background: oklch(0.976 0.005 85);
-    --foreground: oklch(0.18 0.006 85);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.19 0.006 85);
-    --primary-foreground: oklch(0.985 0.003 85);
-    --secondary: oklch(0.948 0.006 85);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.948 0.006 85);
-    --muted-foreground: oklch(0.5 0.012 85);
-    --accent: oklch(0.948 0.006 85);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.905 0.007 85);
-    --input: oklch(0.89 0.007 85);
-    --ring: oklch(0.7 0.012 85);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.75rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-    --success: oklch(0.52 0.12 152);
-    --success-foreground: oklch(0.985 0.003 85);
-    --warning: oklch(0.62 0.14 65);
-    --warning-foreground: oklch(0.985 0.003 85);
+    --coral-muted: oklch(47% 0.013 45);
+    --coral-signal: oklch(74% 0.125 30);
 }
 
-.dark {
-    color-scheme: dark;
-    --background: #15161a;
-    --foreground: oklch(0.985 0 0);
-    --card: #1c1d22;
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.195 0.005 265);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: #c3fa76;
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.25 0.006 265);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.25 0.006 265);
-    --muted-foreground: oklch(0.68 0.012 265);
-    --accent: oklch(0.25 0.006 265);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 9%);
-    --input: oklch(1 0 0 / 14%);
-    --ring: #cab7ff;
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-    --success: oklch(0.9 0.19 124);
-    --success-foreground: oklch(0.18 0.006 85);
-    --warning: oklch(0.82 0.14 75);
-    --warning-foreground: oklch(0.18 0.006 85);
+/* shadcn's variables, mapped onto Coral. Coral is spent only on the settled state (accepted), links and focus. */
+:root {
+    --background: var(--color-paper);
+    --foreground: var(--color-ink);
+    --card: var(--color-cotton);
+    --card-foreground: var(--color-print);
+    --popover: var(--color-cotton);
+    --popover-foreground: var(--color-print);
+    --primary: var(--color-board);
+    --primary-foreground: var(--color-board-type);
+    --secondary: var(--color-paper-2);
+    --secondary-foreground: var(--color-ink-2);
+    --muted: var(--color-paper-2);
+    --muted-foreground: var(--coral-muted);
+    --accent: var(--color-paper-3);
+    --accent-foreground: var(--color-ink);
+    --destructive: var(--color-accent-2);
+    --border: var(--color-rule);
+    --input: var(--color-rule-2);
+    --ring: var(--color-focus);
+    --radius: var(--radius-stock);
+    --success: var(--color-paid);
+    --success-foreground: var(--color-cotton);
+    --warning: var(--color-ink-2);
+    --warning-foreground: var(--color-cotton);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
-    @apply bg-background text-foreground;
-    }
-  html {
-    @apply font-sans;
-    }
+    @apply bg-background text-foreground font-sans;
+  }
 }
-@utility bg-lattice {
-  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 14%, transparent) 1px, transparent 1px);
-  background-size: 14px 14px;
+
+/* Every paper object is cotton stock lit from the left; its shadow falls right. */
+[data-slot="card"] {
+  background-color: var(--color-cotton);
+  background-image: linear-gradient(100deg, var(--color-cotton), transparent 45%);
+  color: var(--color-print);
+  border-radius: var(--radius-stock);
+  box-shadow: var(--edge-stock), var(--cast-stock);
+}
+
+/* The hero's ground: a felt desk under daylight from the left. */
+.desk {
+  background-color: var(--color-desk);
+  background-image: radial-gradient(90% 120% at 0% 30%, var(--color-cotton), transparent 62%);
+}
+
+/* The one settled state, pressed into the stock. */
+.stamp {
+  display: inline-block;
+  padding: var(--space-3xs) var(--space-sm);
+  border: 2px solid var(--color-paid);
+  border-radius: var(--radius-input);
+  color: var(--color-paid);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transform: rotate(-6deg);
+  text-shadow: 0.5px 0.75px 0 oklch(var(--shade) / 0.18);
+  opacity: 0.92;
+}
+
+/* A window envelope addressed to the exchange: the sealed record, drawn in CSS. */
+.envelope {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-stock);
+  background-color: var(--color-cotton);
+  background-image: linear-gradient(100deg, var(--color-cotton), transparent 45%), linear-gradient(160deg, transparent 49.6%, var(--color-rule) 50%, transparent 50.4%), linear-gradient(20deg, transparent 49.6%, var(--color-rule) 50%, transparent 50.4%);
+  box-shadow: var(--edge-stock), var(--cast-stock);
+}
+.envelope-window {
+  position: absolute;
+  left: 8%;
+  bottom: 14%;
+  width: 52%;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-input);
+  background: color-mix(in oklab, var(--color-paper-2) 70%, transparent);
+  box-shadow: var(--press-groove);
+  color: var(--color-print);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+/* Coral inputs: 48px, 6px radius, a muted border; focus is the deep coral ring from base.css. */
+[data-slot="input"] {
+  min-height: 48px;
+  border-radius: var(--radius-input);
+  border-color: var(--coral-muted);
+  background-color: var(--color-cotton);
 }

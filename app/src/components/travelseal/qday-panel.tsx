@@ -49,7 +49,7 @@ export function QdayPanel() {
       const sealed = sealRecord(record, [recipient])
       log("harvest", "Eve copies both envelopes in transit or from storage, today")
       const eveClassic = decodeRecord(await openClassic(classic, rsa.privateKey))
-      log("Q-Day: RSA", "with the RSA private key Shor's algorithm would yield, the RSA-OAEP copy opens")
+      log("Q-Day: RSA", "with the RSA private key Shor’s algorithm would yield, the RSA-OAEP copy opens")
       const t = openRecord(sealed, eveKeys(singapore.seal), termsOf(record))
       log("Q-Day: TravelSeal", `with the X25519 secret but no ML-KEM-1024 secret: ${t.ok ? "OPENED" : t.reason}`)
       const r: Result = { classicBytes: JSON.stringify(classic).length, sealedBytes: sealed.length, eveClassic, eveTravelSeal: t.ok ? "opened" : t.reason, ownerStillOpens: openRecord(sealed, singapore.seal, termsOf(record)).ok }
@@ -62,7 +62,7 @@ export function QdayPanel() {
           if (landed) {
             const o = openRecord(latest.envelope, eveKeys(receiver.seal), landed.terms)
             r.onChain = { transferId: latest.transferId, eve: o.ok ? "opened" : o.reason }
-            log("Q-Day: on-chain envelope", `latest real envelope ${latest.transferId.slice(0, 8)}… with Singapore's X25519 secret: ${o.ok ? "OPENED" : o.reason}`)
+            log("Q-Day: on-chain envelope", `latest real envelope ${latest.transferId.slice(0, 8)}… with Singapore’s X25519 secret: ${o.ok ? "OPENED" : o.reason}`)
           }
         }
       }
@@ -76,15 +76,15 @@ export function QdayPanel() {
         <CardHeader>
           <CardTitle>Simulate Q-Day</CardTitle>
           <CardDescription>
-            Travel-rule records are kept for 5 to 7 years. TRISA's reference implementation wraps each record's key with RSA-OAEP and relies on deleting the key later, which does nothing against a copy someone harvested today. This runs in your browser with fresh keys; Eve is given what a quantum computer would break.
+            Eve keeps a copy of the same record sealed two ways, then gets what a quantum computer would break: the RSA key and the X25519 secret. Runs in your browser with fresh keys.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Button onClick={simulate} disabled={!!busy} className="self-start">
+          <Button size="lg" onClick={simulate} disabled={!!busy} className="self-start">
             {busy === "simulate Q-Day" ? <Spinner data-icon="inline-start" /> : <AtomIcon data-icon="inline-start" />}
             Simulate Q-Day
           </Button>
-          <FlowError title="The simulation didn't finish" error={error} />
+          <FlowError title="The simulation didn’t finish" error={error} />
           {result && (
             <ItemGroup className="gap-2">
               <Item variant="outline">
@@ -96,14 +96,14 @@ export function QdayPanel() {
               <Item variant="outline">
                 <ItemContent>
                   <ItemTitle className="flex flex-wrap items-center gap-2">TravelSeal envelope <Sealed outcome={result.eveTravelSeal} /></ItemTitle>
-                  <ItemDescription>{result.sealedBytes} bytes. Hybrid ML-KEM-1024 + X25519: breaking X25519 isn't enough. The real receiver {result.ownerStillOpens ? "still opens it" : "could not open it"}.</ItemDescription>
+                  <ItemDescription>{result.sealedBytes} bytes. Hybrid ML-KEM-1024 + X25519: breaking X25519 isn’t enough. The real receiver {result.ownerStillOpens ? "still opens it" : "could not open it"}.</ItemDescription>
                 </ItemContent>
               </Item>
               {result.onChain && (
                 <Item variant="outline">
                   <ItemContent>
                     <ItemTitle className="flex flex-wrap items-center gap-2">Latest real envelope on qorechain-diana <Sealed outcome={result.onChain.eve} /></ItemTitle>
-                    <ItemDescription className="font-mono">transfer {result.onChain.transferId.slice(0, 12)}…, attacked with Singapore's real X25519 secret</ItemDescription>
+                    <ItemDescription className="font-mono">transfer {result.onChain.transferId.slice(0, 12)}…, attacked with Singapore’s real X25519 secret</ItemDescription>
                   </ItemContent>
                 </Item>
               )}

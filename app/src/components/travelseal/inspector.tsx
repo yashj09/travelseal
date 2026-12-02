@@ -13,7 +13,7 @@ const LANE = { native: "Native · hybrid", evm: "EVM · pqcVerify", local: "In y
 export function Inspector() {
   const { steps, busy } = useSession()
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 text-foreground">
+    <section className="flex max-h-full min-h-0 flex-col gap-4 overflow-hidden rounded-2xl border bg-card p-5 text-foreground ">
       <header className="flex flex-col gap-1">
         <ActivityIcon className="mb-2 size-6 text-primary" />
         <h2 className="text-lg font-semibold">Session activity</h2>

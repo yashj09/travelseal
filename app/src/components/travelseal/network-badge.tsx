@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react"
-import { Badge } from "@/components/ui/badge"
 import { useSession } from "@/lib/session"
-import { cn } from "@/lib/utils"
 
 /** Live block height of qorechain-diana, read through the same-origin REST proxy. */
 export function NetworkBadge() {
@@ -20,10 +18,5 @@ export function NetworkBadge() {
       clearInterval(t)
     }
   }, [chain])
-  return (
-    <Badge variant="outline" className="font-mono">
-      <span className={cn("size-1.5 rounded-full", height ? "animate-pulse bg-success" : "bg-muted-foreground")} />
-      qorechain-diana {height ? `#${Number(height).toLocaleString()}` : ""}
-    </Badge>
-  )
+  return <span className="font-mono">qorechain-diana{height ? `, block ${Number(height).toLocaleString()}` : ""}</span>
 }
