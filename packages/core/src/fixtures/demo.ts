@@ -8,7 +8,7 @@ export function demoRecord(args: { transferId: TransferId; originatorAddress: st
     version: 1,
     transferId: args.transferId,
     originator: {
-      vasp: { legalName: "Arabian Sea Digital Exchange (fictional)", country: "IN", address: args.originatorAddress },
+      vasp: { legalName: "Self-hosted wallet (TravelSeal)", country: "IN", address: args.originatorAddress },
       customer: {
         name: { primaryIdentifier: "Kulkarni", secondaryIdentifier: "Meera" },
         geographicAddress: { townName: "Mumbai", country: "IN" },

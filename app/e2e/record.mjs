@@ -4,61 +4,70 @@ import { join } from "node:path"
 import { chromium } from "playwright"
 
 /**
- * Records a silent walkthrough of the live app for the demo video, one scene after another, with pauses where the
- * voiceover talks. Writes on chain with the demo keys. Usage: node e2e/record.mjs <out dir> [url]
- * Scenes: send + accept, send tampered + reject, Q4 audit, simulated Q-Day. Output: walkthrough.webm (+ .mp4 if ffmpeg exists).
+ * Records a silent walkthrough of the live wallet for the demo video, with pauses where the voiceover talks.
+ * Writes on chain with the local demo keys. Usage: node e2e/record.mjs <out dir> [url]
+ * Scenes: landing and hero tracker, seal and send (accepted), a mismatched send (held), tracking a deposit, Q-Day.
  */
-const [out = "/tmp/travelseal-video", url = "http://127.0.0.1:5179/lab"] = process.argv.slice(2)
+const [out = "/tmp/travelseal-video", url = "http://127.0.0.1:5179/"] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
 const size = { width: 1440, height: 900 }
 const browser = await chromium.launch()
-const context = await browser.newContext({ viewport: size, recordVideo: { dir: out, size }, deviceScaleFactor: 1 })
+const context = await browser.newContext({ viewport: size, recordVideo: { dir: out, size } })
 const page = await context.newPage()
 const pause = (ms) => page.waitForTimeout(ms)
 const mark = (s) => console.log(`${new Date().toISOString().slice(11, 19)} ${s}`)
+const go = async (id) => {
+  await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "start" }))
+  await pause(1500)
+}
+const tracker = () => page.getByText("Your transfer").locator("xpath=ancestor::*[@data-slot='card'][1]")
 
 await page.goto(url)
-await page.getByText("Live demo keys").waitFor({ timeout: 30000 })
-mark("intro")
-await pause(4000)
-
-async function sendAndAnswer(amount, tampered) {
-  await page.getByRole("tab", { name: "Send" }).click()
-  if (await page.getByRole("button", { name: "New transfer" }).isVisible()) await page.getByRole("button", { name: "New transfer" }).click()
-  await page.getByLabel("Amount in the record (fUSD)").fill(amount)
-  await page.getByLabel(/20% smaller/).setChecked(tampered)
-  await page.getByRole("button", { name: "Review transfer" }).click()
-  await page.getByRole("button", { name: "Receiving exchange" }).click()
-  await pause(2500)
-  mark(`send ${tampered ? "tampered" : "honest"}`)
-  await page.getByRole("button", { name: "Confirm testnet transfer" }).click()
-  await page.getByRole("list", { name: "Transfer timeline" }).getByText(tampered ? /Exchange rejected/ : /Exchange accepted/).waitFor({ timeout: 240000 })
-  await pause(tampered ? 6000 : 5000)
-}
-
-await sendAndAnswer("1", false)
-await sendAndAnswer("1", true)
-
-await page.getByRole("tab", { name: "Auditor" }).click()
-await pause(1500)
-mark("audit q4")
-await page.getByRole("button", { name: /Open Q4 records/ }).click()
-await page.locator("table tbody tr").first().waitFor({ timeout: 180000 })
+await page.getByText("Accepted and credited").first().waitFor({ timeout: 60000 })
+mark("landing")
+await pause(7000)
+await go("how")
+mark("how it works")
 await pause(6000)
 
-await page.getByRole("tab", { name: "Q-Day" }).click()
+await go("send")
+mark("send: honest")
+await page.getByLabel("Amount (fUSD)").fill("1")
 await pause(2500)
-mark("q-day")
-await page.getByRole("button", { name: /Harvest both copies/ }).click()
-await page.getByText("What Eve reads from the RSA copy").waitFor({ timeout: 180000 })
-await pause(3000)
-await page.mouse.wheel(0, 600)
+await page.getByRole("button", { name: "Seal and send" }).click()
+await tracker().getByText("Accepted and credited", { exact: true }).last().waitFor({ timeout: 300000 })
+await tracker().scrollIntoViewIfNeeded()
+mark("accepted")
 await pause(6000)
+
+await go("send")
+mark("send: mismatch")
+await page.getByText(/make 20% less arrive/).click()
+await pause(2000)
+await page.getByRole("button", { name: "Seal and send" }).click()
+await tracker().getByText("Held: the deposit doesn't match your record", { exact: true }).last().waitFor({ timeout: 300000 })
+await tracker().scrollIntoViewIfNeeded()
+mark("held")
+await pause(7000)
+
+await go("track")
+mark("track")
+await page.getByRole("button", { name: "Accepted", exact: true }).click()
+await page.locator("#track").getByText("Accepted and credited").first().waitFor({ timeout: 60000 })
+await pause(5000)
+
+await go("why")
+mark("q-day")
+await page.getByRole("button", { name: "Simulate Q-Day" }).click()
+await page.getByText("What Eve reads from the RSA copy").waitFor({ timeout: 120000 })
+await pause(3000)
+await page.mouse.wheel(0, 500)
+await pause(7000)
 mark("end")
 
 await context.close()
 await browser.close()
-const webm = readdirSync(out).filter((f) => f.endsWith(".webm")).map((f) => join(out, f))[0]
+const webm = readdirSync(out).filter((f) => f.endsWith(".webm") && f !== "walkthrough.webm").map((f) => join(out, f))[0]
 const final = join(out, "walkthrough.webm")
 renameSync(webm, final)
 try {

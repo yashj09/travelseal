@@ -82,7 +82,7 @@ export function QdayPanel() {
         <CardContent className="flex flex-col gap-4">
           <Button onClick={simulate} disabled={!!busy} className="self-start">
             {busy === "simulate Q-Day" ? <Spinner data-icon="inline-start" /> : <AtomIcon data-icon="inline-start" />}
-            Harvest both copies, then break RSA and X25519
+            Simulate Q-Day
           </Button>
           <FlowError title="The simulation didn't finish" error={error} />
           {result && (

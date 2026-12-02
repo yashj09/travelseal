@@ -1,14 +1,18 @@
 # TravelSeal
 
-[Landing page](https://travelseal.vercel.app) · [Track a transfer](https://travelseal.vercel.app/demo) · [Try a guided transfer](https://travelseal.vercel.app/lab)
+**A post-quantum travel-rule wallet.** Send crypto to an exchange without your deposit getting stuck.
 
-Travel-rule data between exchanges, sealed so a copy taken today stays unreadable after Q-Day.
+[Open the app](https://travelseal.vercel.app) · [Track a real deposit](https://travelseal.vercel.app/#track) · [Try the Q-Day simulation](https://travelseal.vercel.app/#why)
 
-When an exchange sends crypto to another exchange, it must send the customer's identity data with it (the FATF travel rule) and keep it for years. TravelSeal seals each record in the browser with ML-KEM-1024 (QoreSeal hybrid mode) to the receiving exchange's key registered on QoreChain, and binds it to the transfer it describes: if the transfer that lands on chain differs in amount, asset, sender, beneficiary or transfer ID, the record does not open.
+Exchanges must collect who sent every deposit (the FATF travel rule), and keep it for 5 to 7 years. Today users re-declare themselves per exchange and per address, deposits sit pending until the data arrives, and the stored data is usually protected with RSA, which a future quantum computer breaks.
 
-Built for **Build Before Q-Day: The QoreChain Developer Fest** (Encrypted Apps). All identity data is fictional; this is a reference design, not a compliance product.
+TravelSeal is the sender's wallet:
 
-![Inbox: a record opened against the deposit that landed and accepted on chain, with every step in the under-the-hood panel](docs/media/inbox-accepted.png)
+1. **Seal your identity once.** It is encrypted in your browser with ML-KEM-1024 (QoreSeal hybrid mode) to the exchange's key registered on QoreChain, and to that quarter's auditor. Nobody else can read it, including TravelSeal.
+2. **Send from your own wallet.** The sealed record is posted to a ledger contract, authorised by your ML-DSA-87 signature checked on chain with QoreChain's `pqcVerify` precompile, and bound to the exact deposit: if what lands differs in amount, asset, sender, beneficiary or transfer id, the record does not open.
+3. **See where it stands.** A tracker reads the deposit, the sealed record and the exchange's signed answer from the chain: accepted and credited, or held and why.
+
+Built for **Build Before Q-Day: The QoreChain Developer Fest** (Encrypted Apps). Identities are fictional and funds are testnet fUSD. The receiving exchange is a clearly labelled testnet stand-in; this is a reference design, not a compliance product.
 
 ## Status
 
@@ -18,7 +22,7 @@ Built for **Build Before Q-Day: The QoreChain Developer Fest** (Encrypted Apps).
 - [x] Transfer, receive and accept or reject: the receiver rebuilds the terms from the deposit that landed (`packages/core/src/observe.ts`); a record that does not open for them is rejected on chain (`scripts/scenario.ts accept|tamper`)
 - [x] Auditor quarters: each quarter's auditor opens only its quarter's records, each checked against the transfer that landed, and flags records that don't match (`scripts/audit.ts`); end-of-retention key destruction (`scripts/shred.ts`)
 - [x] Simulated Q-Day: a TRISA-style RSA-OAEP envelope opens for whoever gets the RSA key; the TravelSeal envelope stays closed without the ML-KEM secret (`packages/core/src/trisaClassic.ts`, `test/qday.test.ts`)
-- [x] App (`app/`): Send, Inbox, Auditor and Q-Day screens; sealing, signing and opening run in the browser; every step links to its transaction. Replay mode for the public deploy holds no keys.
+- [x] App (`app/`): one page with your sealed identity, seal-and-send, a deposit tracker and the Q-Day simulation; sealing, signing and opening run in the browser; every step links to its transaction. The public deploy holds no keys.
 
 On-chain evidence for every step: [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
@@ -47,16 +51,12 @@ pnpm ts shred.ts q3 --yes # end of retention: remove auditor-q3's ML-KEM key on 
 ## App
 
 ```sh
-pnpm app                  # vite dev on 127.0.0.1; open /lab for live exchanges; demo keys stay on localhost
-pnpm --filter @travelseal/app e2e:flow     # tracks a live send through the receiver’s signed decision
-pnpm --filter @travelseal/app e2e:screens  # Auditor and Q-Day, in live mode or against a production build (replay)
+pnpm app                                  # vite dev on 127.0.0.1; the demo wallet's keys are served to localhost only
+pnpm --filter @travelseal/app e2e:flow    # seal and send through the UI; add "less" to see a held deposit
+pnpm --filter @travelseal/app e2e:record  # records the walkthrough video
 ```
 
-The tracker at `/demo` accepts a testnet deposit transaction hash, offers two live examples, and can look up recent transfers for a connected QoreX testnet account. The lab at `/lab` runs the original demo. In the public lab, review a sample transfer, compare public, receiver and quarterly auditor access, then confirm the simulation. Choose a smaller deposit to see a rejection and retry with matching amounts. The simulator uses temporary browser keys. Inbox and Auditor read testnet records. Locally, confirming a transfer runs both demo exchanges and links the post, deposit and signed answer to their explorer receipts. REST goes through a same-origin `/lcd` rewrite (`app/vercel.json`) to keep the same request path in development and production.
-
-| Auditor | Q-Day |
-|---|---|
-| ![Q4 auditor: two records opened, one flagged as not matching its transfer, one with no transfer](docs/media/auditor.png) | ![Simulated Q-Day: the RSA-OAEP copy opens for Eve, the TravelSeal copies stay sealed](docs/media/qday.png) |
+The public build at https://travelseal.vercel.app holds no keys: it tracks any TravelSeal deposit on qorechain-diana and runs the Q-Day simulation with fresh in-browser keys. REST goes through a same-origin `/lcd` rewrite (`app/vercel.json`) because the public REST endpoint sends no CORS headers.
 
 ## Credits
 
@@ -65,9 +65,3 @@ Uses the QoreChain SDK, QoreSeal, QoreSign and qorechain-pqc (Apache-2.0) from [
 ## License
 
 MIT
-
-### Sponsored wallet prototype
-
-Run `pnpm app` and open `/pay-wallet` on the local server. Create a Diana wallet and back up its testnet-only recovery phrase. Select **Prepare demo payment** to fund the wallet with 0.10 fUSD, obtain a ten-minute fee grant, and prefill the demo recipient. Review and approve in the wallet. The local server provisions one demo per run. For manual provisioning, use `pnpm ts sponsored-payment.ts --broadcast --wallet <your-qor-address>` from the repo.
-
-The wallet signs in the browser. It encrypts the testnet recovery phrase in the browser with a password and reads recent fUSD activity from Diana. Lock the wallet before leaving it unattended. Receive with an address QR and scan a recipient QR from an image or phone camera picker. The swap panel quotes QOR/fUSD on Diana pool 2 and requires QOR for fees. The sponsor runs only on the local development server and the funds and fees are testnet only. To reproduce the standalone chain proof, run `pnpm ts sponsored-payment.ts --broadcast`. See [the recorded proof](docs/EVIDENCE.md#sponsored-first-payment-on-diana).

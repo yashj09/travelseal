@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
-    { "src": "^/(demo|lab|pay-wallet)/?$", "dest": "/index.html" },
     { "src": "^/lcd/(.*)$", "dest": "https://api-testnet.qore.host/$1" },
-    { "handle": "filesystem" }
+    { "handle": "filesystem" },
+    { "src": "^/(.*)$", "dest": "/index.html" }
   ]
 }
