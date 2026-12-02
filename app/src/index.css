@@ -148,3 +148,26 @@
   border-color: var(--coral-muted);
   background-color: var(--color-cotton);
 }
+
+/* Tracker reveal: the card rises, its steps check off in order, then the stamp presses down. One sequence per tracker,
+   played when real chain data arrives. Only translate, scale and opacity move; the tilts on the wrappers are untouched. */
+@keyframes rise-in { from { opacity: 0; translate: 0 var(--space-lg); } }
+@keyframes step-in { from { opacity: 0; translate: calc(var(--space-2xs) * -1) 0; } }
+@keyframes dot-pop { from { opacity: 0; scale: 0.4; } }
+@keyframes stamp-press {
+  0% { opacity: 0; scale: 1.9; }
+  65% { opacity: 0.92; scale: 0.94; }
+  100% { opacity: 0.92; scale: 1; }
+}
+.hero-envelope { animation: rise-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.track-reveal { animation: rise-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.track-reveal li { animation: step-in 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--step-delay); }
+.track-reveal li > div:first-child > span:first-child { animation: dot-pop 350ms cubic-bezier(0.3, 1.5, 0.6, 1) both; animation-delay: calc(var(--step-delay) + 120ms); }
+.track-reveal li:nth-child(1) { --step-delay: 450ms; }
+.track-reveal li:nth-child(2) { --step-delay: 800ms; }
+.track-reveal li:nth-child(3) { --step-delay: 1150ms; }
+.track-reveal li:nth-child(4) { --step-delay: 1500ms; }
+.track-reveal .stamp { animation: stamp-press 450ms 2000ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-envelope, .track-reveal, .track-reveal li, .track-reveal li *, .track-reveal .stamp { animation: none; }
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { ArrowRightIcon, KeyRoundIcon, LockKeyholeIcon, RouteIcon, SearchIcon, SendIcon } from "lucide-react"
 import { errorLine, fusd, toBaseUnits, useSession } from "@/lib/session"
-import { EXAMPLES, EXCHANGE, amountOf, trackDeposit, type Tracked } from "@/lib/track"
+import { EXAMPLES, EXCHANGE, HERO_EXAMPLE, amountOf, trackDeposit, type Tracked } from "@/lib/track"
 import { AUDITOR_PARTY, EXCHANGE_PARTY, askExchange, useVisitor } from "@/lib/visitor"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -48,11 +48,17 @@ function useTracked(hash: string | undefined) {
   return state
 }
 
-function TrackedCard({ hash, title }: { hash?: string; title: string }) {
-  const { tracked, error, loading } = useTracked(hash)
+function TrackedCard({ hash, title, snapshot }: { hash?: string; title: string; snapshot?: Tracked }) {
+  const live = useTracked(snapshot ? undefined : hash)
+  const { tracked, error, loading } = snapshot ? { tracked: snapshot, error: undefined, loading: false } : live
   if (error) return <Alert variant="destructive"><AlertTitle>Couldn’t track that deposit</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>
   if (loading || !tracked) return <Skeleton className="h-96 w-full rounded-xl" />
-  return <TransferTracker title={title} {...tracked} />
+  // Mounts once the chain has answered, so the reveal plays on the real data, not the placeholder.
+  return (
+    <div className="track-reveal">
+      <TransferTracker title={title} {...tracked} />
+    </div>
+  )
 }
 
 const PROBLEM = [
@@ -314,14 +320,14 @@ export function WalletApp() {
             </div>
           </div>
           <div className="relative flex flex-col gap-4 lg:block lg:min-h-[640px]">
-            <div className="envelope w-full max-w-[360px] lg:absolute lg:top-0 lg:left-0 lg:-rotate-3" aria-hidden>
+            <div className="envelope hero-envelope w-full max-w-[360px] lg:absolute lg:top-0 lg:left-0 lg:-rotate-3" aria-hidden>
               <div className="envelope-window">
                 <div className="font-medium">Straits Ledger Exchange</div>
                 <div className="font-mono text-xs text-muted-foreground">Sealed with ML-KEM-1024</div>
               </div>
             </div>
             <div className="w-full lg:absolute lg:top-44 lg:right-0 lg:w-[400px] lg:rotate-1">
-              <TrackedCard hash={EXAMPLES.accepted} title="A real transfer on qorechain-diana" />
+              <TrackedCard snapshot={HERO_EXAMPLE} title="A real transfer on qorechain-diana" />
             </div>
           </div>
         </section>
