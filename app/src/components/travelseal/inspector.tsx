@@ -43,7 +43,7 @@ export function Inspector() {
                     <Badge variant="destructive">{s.flow} failed</Badge>
                   ) : (
                     <Badge variant={s.lane === "evm" ? "success" : "secondary"} className="font-mono">
-                      {LANE[s.lane]}
+                      {s.lane === "local" && s.label.startsWith("exchange:") ? "At the exchange" : LANE[s.lane]}
                     </Badge>
                   )}
                 </ItemTitle>

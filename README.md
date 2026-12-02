@@ -22,7 +22,7 @@ Built for **Build Before Q-Day: The QoreChain Developer Fest** (Encrypted Apps).
 - [x] Transfer, receive and accept or reject: the receiver rebuilds the terms from the deposit that landed (`packages/core/src/observe.ts`); a record that does not open for them is rejected on chain (`scripts/scenario.ts accept|tamper`)
 - [x] Auditor quarters: each quarter's auditor opens only its quarter's records, each checked against the transfer that landed, and flags records that don't match (`scripts/audit.ts`); end-of-retention key destruction (`scripts/shred.ts`)
 - [x] Simulated Q-Day: a TRISA-style RSA-OAEP envelope opens for whoever gets the RSA key; the TravelSeal envelope stays closed without the ML-KEM secret (`packages/core/src/trisaClassic.ts`, `test/qday.test.ts`)
-- [x] App (`app/`): one page with your sealed identity, seal-and-send, a deposit tracker and the Q-Day simulation; sealing, signing and opening run in the browser; every step links to its transaction. The public deploy holds no keys.
+- [x] App (`app/`): one page with your sealed identity, seal-and-send, a deposit tracker and the Q-Day simulation; sealing, signing and opening run in the browser; every step links to its transaction. Anyone can create a sponsored testnet wallet on the public site and send.
 
 On-chain evidence for every step: [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
@@ -56,7 +56,12 @@ pnpm --filter @travelseal/app e2e:flow    # seal and send through the UI; add "l
 pnpm --filter @travelseal/app e2e:record  # records the walkthrough video
 ```
 
-The public build at https://travelseal.vercel.app holds no keys: it tracks any TravelSeal deposit on qorechain-diana and runs the Q-Day simulation with fresh in-browser keys. REST goes through a same-origin `/lcd` rewrite (`app/vercel.json`) because the public REST endpoint sends no CORS headers.
+Anyone can use the public build at https://travelseal.vercel.app: "Create my wallet" makes a fresh wallet in the browser (its keys stay there), `/api/sponsor` funds it once with testnet QOR and fUSD, and the browser registers its ML-DSA-87 key, seals the record and sends. `/api/answer` plays the receiving exchange (a labelled testnet stand-in): it opens the record against the deposit that landed and signs accept or reject on chain. The two server keys are testnet-only Vercel environment variables. REST goes through a same-origin `/lcd` rewrite because the public REST endpoint sends no CORS headers.
+
+```sh
+cd app && node scripts/build-vercel.mjs && vercel deploy --prebuilt --prod   # needs FUNDER_MNEMONIC and EXCHANGE_MNEMONIC set on the project
+node e2e/visitor.mjs https://travelseal.vercel.app/                          # a fresh visitor: create a wallet, one accepted send, one held send
+```
 
 ## Credits
 

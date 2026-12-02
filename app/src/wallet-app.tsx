@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { ArrowRightIcon, KeyRoundIcon, LockKeyholeIcon, RouteIcon, SearchIcon, SendIcon } from "lucide-react"
 import { errorLine, fusd, toBaseUnits, useSession } from "@/lib/session"
 import { EXAMPLES, EXCHANGE, amountOf, trackDeposit, type Tracked } from "@/lib/track"
+import { AUDITOR_PARTY, EXCHANGE_PARTY, askExchange, useVisitor } from "@/lib/visitor"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -101,12 +102,13 @@ const PENDING: TrackStep[] = [
 
 function SendFlow() {
   const { mode, chain, run, busy, version } = useSession()
+  const { visitor, create } = useVisitor()
   const [amount, setAmount] = useState("1")
   const [mismatch, setMismatch] = useState(false)
   const [balance, setBalance] = useState<{ fusd: string; qor: string }>()
   const [live, setLive] = useState<{ amount: string; steps: TrackStep[]; outcome: "waiting" | "accepted" | "held" }>()
   const [error, setError] = useState<string>()
-  const me = mode.kind === "live" ? mode.ids["vasp-mumbai"] : undefined
+  const me = mode.kind === "live" ? mode.ids["vasp-mumbai"] : visitor.kind === "ready" ? visitor.id : undefined
 
   const loadBalance = useCallback(async () => {
     if (!me) return
@@ -118,14 +120,28 @@ function SendFlow() {
   }, [loadBalance, version])
 
   if (mode.kind === "loading") return <Skeleton className="h-80 w-full rounded-xl" />
-  if (mode.kind === "replay" || !me) {
+  if (!me) {
     return (
       <div className="flex flex-col gap-4">
         <IdentityCard />
-        <Alert>
-          <AlertTitle>This public page holds no keys</AlertTitle>
-          <AlertDescription>To send for real, run the app locally with the demo wallet (pnpm app). Below, you can track any real TravelSeal deposit on qorechain-diana.</AlertDescription>
-        </Alert>
+        <Card>
+          <CardHeader>
+            <CardTitle>Create your wallet</CardTitle>
+            <CardDescription>A fresh wallet made in this browser, its keys kept here. We fund it once with testnet QOR and fUSD so you can send right away. About 30 seconds.</CardDescription>
+          </CardHeader>
+          <CardFooter className="flex-col items-stretch gap-3">
+            <Button size="lg" onClick={create} disabled={visitor.kind === "creating"}>
+              {visitor.kind === "creating" ? <Spinner data-icon="inline-start" /> : <KeyRoundIcon data-icon="inline-start" />}
+              {visitor.kind === "creating" ? visitor.step : "Create my wallet"}
+            </Button>
+          </CardFooter>
+        </Card>
+        {visitor.kind === "error" && (
+          <Alert variant="destructive">
+            <AlertTitle>Your wallet isn’t ready yet</AlertTitle>
+            <AlertDescription>{visitor.error} Try again: it picks up where it stopped.</AlertDescription>
+          </Alert>
+        )}
       </div>
     )
   }
@@ -141,7 +157,8 @@ function SendFlow() {
     setLive({ amount: amountOf(units!, FUSD_DENOM), steps: PENDING, outcome: "waiting" })
     try {
       await run("send to exchange", async (flows) => {
-        const receiver = mode.ids["vasp-singapore"]!, auditor = mode.ids["auditor-q4"]!
+        const local = mode.kind === "live" ? mode.ids : undefined
+        const receiver = local?.["vasp-singapore"] ?? EXCHANGE_PARTY, auditor = local?.["auditor-q4"] ?? AUDITOR_PARTY
         const record = demoRecord({ transferId: newTransferId(), originatorAddress: me.account.cosmos, beneficiaryAddress: receiver.account.cosmos, amount: units! })
         const posted = await flows.postRecord({ sender: me, receiver, auditor, amount: units!, record })
         step(0, { title: "Identity sealed and attached", detail: `${posted.envelope.length}-byte record, readable only by ${EXCHANGE.name} and the Q4 auditor.`, state: "done", hash: posted.postTx })
@@ -149,8 +166,15 @@ function SendFlow() {
         const deposit = await flows.sendTransfer(me, receiver.account.cosmos, posted.transferId, sent!)
         step(1, { title: "Deposit sent", detail: `${amountOf(sent!, FUSD_DENOM)} landed${mismatch ? ", less than your record says" : ""}.`, state: "done", hash: deposit })
         step(2, { title: `${EXCHANGE.name} is checking your record`, detail: "Testnet stand-in for the exchange: it opens the record against the deposit that landed.", state: "active" })
-        const { outcome, answerTx } = await flows.receiveAndAnswer(receiver, deposit)
-        if (outcome.decision === "accepted") {
+        let decision: string, answerTx: string | undefined
+        if (local) ({ outcome: { decision }, answerTx } = await flows.receiveAndAnswer(receiver, deposit))
+        else {
+          const answer = await askExchange(deposit)
+          for (const s of answer.steps) flows.log({ ...s, label: `exchange: ${s.label}` })
+          ;({ decision, answerTx } = answer)
+        }
+        if (decision !== "accepted" && decision !== "rejected") throw new Error(`The exchange didn’t answer (${decision}).`)
+        if (decision === "accepted") {
           step(2, { title: "Exchange opened your record", detail: "It matches the deposit exactly.", state: "done" })
           step(3, { title: "Accepted and credited", detail: "The exchange signed its acceptance on chain.", state: "done", ...(answerTx ? { hash: answerTx } : {}) })
           setLive((l) => l && { ...l, outcome: "accepted" })
@@ -250,7 +274,7 @@ export function WalletApp() {
         </nav>
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-muted-foreground lg:inline">
-            {mode.kind === "live" ? "Demo wallet on " : ""}
+            {mode.kind === "live" ? "Demo wallet on " : "Testnet "}
             <NetworkBadge />
           </span>
           <Button render={<a href="#send" />} nativeButton={false}>
