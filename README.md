@@ -6,6 +6,10 @@
 
 [Try it live with a free test wallet](https://travelseal.vercel.app/#send) · [Track a real deposit](https://travelseal.vercel.app/#track) · [Try the Q-Day simulation](https://travelseal.vercel.app/#why)
 
+[![Watch the TravelSeal demo (2:59)](https://img.youtube.com/vi/Mc3z_Pj46Ro/maxresdefault.jpg)](https://youtu.be/Mc3z_Pj46Ro)
+
+**[▶ Watch the demo on YouTube (2:59)](https://youtu.be/Mc3z_Pj46Ro)**
+
 Exchanges must collect who sent every deposit (the FATF travel rule), and keep it for 5 to 7 years. Today users re-declare themselves per exchange and per address, deposits sit pending until the data arrives, and the stored data is usually protected with RSA, which a future quantum computer breaks.
 
 TravelSeal is the sender's wallet:
