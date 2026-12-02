@@ -1,5 +1,7 @@
 # TravelSeal
 
+[![Built on QoreChain](https://build.qorechain.io/badge/travelseal.svg)](https://build.qorechain.io/p/travelseal)
+
 **A post-quantum travel-rule wallet.** Send crypto to an exchange without your deposit getting stuck.
 
 [Try it live with a free test wallet](https://travelseal.vercel.app/#send) · [Track a real deposit](https://travelseal.vercel.app/#track) · [Try the Q-Day simulation](https://travelseal.vercel.app/#why)
