@@ -55,6 +55,12 @@ function TrackedCard({ hash, title }: { hash?: string; title: string }) {
   return <TransferTracker title={title} {...tracked} />
 }
 
+const PROBLEM = [
+  { title: "You declare yourself again and again", body: "Each exchange, and often each new wallet address, asks who you are before it will credit you." },
+  { title: "Your deposit waits", body: "Until the exchange has your details, the funds sit pending, and support tickets pile up." },
+  { title: "Your identity outlives the encryption", body: "Exchanges keep these records for years, usually under RSA. A copy stolen today opens once quantum computers break RSA." },
+]
+
 const HOW = [
   { icon: KeyRoundIcon, title: "Seal your identity once", body: "Encrypted in your browser to the exchange’s post-quantum key. Not even we can read it." },
   { icon: SendIcon, title: "Send from your own wallet", body: "The sealed record travels with the deposit, bound to its exact amount." },
@@ -275,7 +281,7 @@ export function WalletApp() {
           <span className="text-lg font-semibold">TravelSeal</span>
         </a>
         <nav className="hidden items-center gap-1 md:flex">
-          {[["#how", "How it works"], ["#track", "Track a deposit"], ["#why", "Why post-quantum"]].map(([href, label]) => (
+          {[["#problem", "The problem"], ["#how", "How it works"], ["#track", "Track a deposit"], ["#why", "Why post-quantum"]].map(([href, label]) => (
             <Button key={href} variant="ghost" size="sm" render={<a href={href} />} nativeButton={false}>
               {label}
             </Button>
@@ -320,7 +326,19 @@ export function WalletApp() {
           </div>
         </section>
 
-        <Section id="how" title="How it works">
+        <Section id="problem" title="Why deposits get stuck today" lead="Under the travel rule, an exchange must know who sent every deposit, and keep that record for years.">
+          <ol className="grid gap-8 md:grid-cols-3">
+            {PROBLEM.map((p, i) => (
+              <li key={p.title} className="flex flex-col gap-2 border-t pt-5">
+                <span className="font-mono text-sm text-muted-foreground">0{i + 1}</span>
+                <h3 className="text-xl font-semibold">{p.title}</h3>
+                <p className="text-sm text-muted-foreground">{p.body}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section id="how" title="How TravelSeal fixes it">
           <div className="grid gap-4 md:grid-cols-3">
             {HOW.map((h, i) => (
               <Card key={h.title}>

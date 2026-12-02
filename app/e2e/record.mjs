@@ -6,7 +6,7 @@ import { chromium } from "playwright"
 /**
  * Records a silent walkthrough of the live wallet for the demo video, with pauses where the voiceover talks.
  * Writes on chain: with the local demo keys, or on the public site with a fresh sponsored wallet. Usage: node e2e/record.mjs <out dir> [url]
- * Scenes: landing and hero tracker, seal and send (accepted), a mismatched send (held), tracking a deposit, Q-Day.
+ * Scenes: landing and hero tracker, the problem, how it works, seal and send (accepted), a mismatched send (held), tracking a deposit, Q-Day.
  */
 const [out = "/tmp/travelseal-video", url = "http://127.0.0.1:5179/"] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
@@ -25,7 +25,10 @@ const tracker = () => page.getByText("Your transfer").locator("xpath=ancestor::*
 await page.goto(url)
 await page.locator(".stamp").first().waitFor({ timeout: 60000 }) // the hero's real transfer has loaded
 mark("landing")
-await pause(7000)
+await pause(6000)
+await go("problem")
+mark("the problem")
+await pause(10000)
 await go("how")
 mark("how it works")
 await pause(6000)
