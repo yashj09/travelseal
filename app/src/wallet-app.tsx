@@ -335,9 +335,8 @@ export function WalletApp() {
 
         <Section id="problem" title="Why deposits get stuck today" lead="Under the travel rule, an exchange must know who sent every deposit, and keep that record for years.">
           <ol className="grid gap-8 md:grid-cols-3">
-            {PROBLEM.map((p, i) => (
+            {PROBLEM.map((p) => (
               <li key={p.title} className="flex flex-col gap-2 border-t pt-5">
-                <span className="font-mono text-sm text-muted-foreground">0{i + 1}</span>
                 <h3 className="text-xl font-semibold">{p.title}</h3>
                 <p className="text-sm text-muted-foreground">{p.body}</p>
               </li>
@@ -346,20 +345,20 @@ export function WalletApp() {
         </Section>
 
         <Section id="how" title="How TravelSeal fixes it">
-          <div className="grid gap-4 md:grid-cols-3">
+          <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
             {HOW.map((h, i) => (
-              <Card key={h.title}>
-                <CardHeader>
-                  <CardDescription className="font-mono">0{i + 1}</CardDescription>
-                  <CardTitle className="flex items-center gap-2">
-                    <h.icon className="size-4" />
-                    {h.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm text-muted-foreground">{h.body}</CardContent>
-              </Card>
+              <li key={h.title} className="relative flex flex-col gap-3">
+                <div className="flex items-center gap-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full border bg-card shadow-sm">
+                    <h.icon className="size-5" />
+                  </span>
+                  {i < HOW.length - 1 && <span className="hidden h-px flex-1 bg-border md:block" aria-hidden />}
+                </div>
+                <h3 className="text-xl font-semibold">{h.title}</h3>
+                <p className="max-w-xs text-sm text-muted-foreground">{h.body}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </Section>
 
         <Section id="send" title="Your wallet" lead="Everything is signed and encrypted in this browser. Each step appears on the right as it lands on QoreChain.">
