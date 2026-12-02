@@ -5,7 +5,7 @@ import { chromium } from "playwright"
 
 /**
  * Records a silent walkthrough of the live wallet for the demo video, with pauses where the voiceover talks.
- * Writes on chain with the local demo keys. Usage: node e2e/record.mjs <out dir> [url]
+ * Writes on chain: with the local demo keys, or on the public site with a fresh sponsored wallet. Usage: node e2e/record.mjs <out dir> [url]
  * Scenes: landing and hero tracker, seal and send (accepted), a mismatched send (held), tracking a deposit, Q-Day.
  */
 const [out = "/tmp/travelseal-video", url = "http://127.0.0.1:5179/"] = process.argv.slice(2)
@@ -31,6 +31,16 @@ mark("how it works")
 await pause(6000)
 
 await go("send")
+const create = page.getByRole("button", { name: "Create my wallet" })
+if (await create.isVisible().catch(() => false)) {
+  // Public site: a fresh, sponsored wallet made in the browser.
+  mark("create wallet")
+  await pause(3000)
+  await create.click()
+  await page.getByRole("button", { name: "Seal and send" }).waitFor({ timeout: 180000 })
+  await go("send")
+  await pause(4000)
+}
 mark("send: honest")
 await page.getByLabel("Amount (fUSD)").fill("1")
 await pause(2500)
