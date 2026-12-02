@@ -65,7 +65,7 @@ function IdentityCard({ address }: { address?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardDescription>Your sealed identity</CardDescription>
+        <CardDescription>Your sealed identity (a fictional demo person)</CardDescription>
         <CardTitle className="flex items-center gap-2">
           <LockKeyholeIcon className="size-4" />
           Meera Kulkarni
@@ -128,7 +128,7 @@ function SendFlow() {
         <Card>
           <CardHeader>
             <CardTitle>Create your wallet</CardTitle>
-            <CardDescription>A fresh wallet made in this browser, its keys kept here. We fund it once with testnet QOR and fUSD so you can send right away. About 30 seconds.</CardDescription>
+            <CardDescription>A fresh wallet made in this browser; its keys stay here. We fund it once with testnet QOR and fUSD so you can send right away. About 15 seconds.</CardDescription>
           </CardHeader>
           <CardFooter className="flex-col items-stretch gap-3">
             <Button size="lg" onClick={create} disabled={visitor.kind === "creating"}>
@@ -299,7 +299,7 @@ export function WalletApp() {
             <p className="max-w-md text-lg text-muted-foreground">Seal your identity once and every deposit carries it, post-quantum.</p>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" render={<a href="#send" />} nativeButton={false}>
-                Send a transfer
+                Try it with a test wallet
                 <ArrowRightIcon data-icon="inline-end" />
               </Button>
               <Button size="lg" variant="outline" render={<a href="#track" />} nativeButton={false}>

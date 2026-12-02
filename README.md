@@ -2,14 +2,14 @@
 
 **A post-quantum travel-rule wallet.** Send crypto to an exchange without your deposit getting stuck.
 
-[Open the app](https://travelseal.vercel.app) · [Track a real deposit](https://travelseal.vercel.app/#track) · [Try the Q-Day simulation](https://travelseal.vercel.app/#why)
+[Try it live with a free test wallet](https://travelseal.vercel.app/#send) · [Track a real deposit](https://travelseal.vercel.app/#track) · [Try the Q-Day simulation](https://travelseal.vercel.app/#why)
 
 Exchanges must collect who sent every deposit (the FATF travel rule), and keep it for 5 to 7 years. Today users re-declare themselves per exchange and per address, deposits sit pending until the data arrives, and the stored data is usually protected with RSA, which a future quantum computer breaks.
 
 TravelSeal is the sender's wallet:
 
 1. **Seal your identity once.** It is encrypted in your browser with ML-KEM-1024 (QoreSeal hybrid mode) to the exchange's key registered on QoreChain, and to that quarter's auditor. Nobody else can read it, including TravelSeal.
-2. **Send from your own wallet.** The sealed record is posted to a ledger contract, authorised by your ML-DSA-87 signature checked on chain with QoreChain's `pqcVerify` precompile, and bound to the exact deposit: if what lands differs in amount, asset, sender, beneficiary or transfer id, the record does not open.
+2. **Send from your own wallet.** The wallet only sends to an exchange that has published a TravelSeal recipient card, checked against its keys on chain: otherwise there is nothing to seal to. The sealed record is posted to a ledger contract, authorised by your ML-DSA-87 signature checked on chain with QoreChain's `pqcVerify` precompile, and bound to the exact deposit: if what lands differs in amount, asset, sender, beneficiary or transfer id, the record does not open.
 3. **See where it stands.** A tracker reads the deposit, the sealed record and the exchange's signed answer from the chain: accepted and credited, or held and why.
 
 Built for **Build Before Q-Day: The QoreChain Developer Fest** (Encrypted Apps). Identities are fictional and funds are testnet fUSD. The receiving exchange is a clearly labelled testnet stand-in; this is a reference design, not a compliance product.

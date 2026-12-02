@@ -23,7 +23,7 @@ const go = async (id) => {
 const tracker = () => page.getByText("Your transfer").locator("xpath=ancestor::*[@data-slot='card'][1]")
 
 await page.goto(url)
-await page.getByText("Accepted and credited").first().waitFor({ timeout: 60000 })
+await page.locator(".stamp").first().waitFor({ timeout: 60000 }) // the hero's real transfer has loaded
 mark("landing")
 await pause(7000)
 await go("how")
