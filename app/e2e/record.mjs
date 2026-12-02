@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { mkdirSync, renameSync } from "node:fs"
+import { mkdirSync, renameSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { chromium } from "playwright"
 
@@ -15,7 +15,13 @@ const browser = await chromium.launch()
 const context = await browser.newContext({ viewport: size, recordVideo: { dir: out, size } })
 const page = await context.newPage()
 const pause = (ms) => page.waitForTimeout(ms)
-const mark = (s) => console.log(`${new Date().toISOString().slice(11, 19)} ${s}`)
+const t0 = Date.now()
+const marks = []
+// Seconds since the recording started, so each scene can be cut and timed to the voiceover afterwards.
+const mark = (s) => {
+  marks.push({ scene: s, t: (Date.now() - t0) / 1000 })
+  console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s ${s}`)
+}
 const go = async (id) => {
   await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "start" }))
   await pause(1500)
@@ -25,13 +31,15 @@ const tracker = () => page.getByText("Your transfer").locator("xpath=ancestor::*
 await page.goto(url)
 await page.locator(".stamp").first().waitFor({ timeout: 60000 }) // the hero's real transfer has loaded
 mark("landing")
-await pause(6000)
+await pause(10000)
 await go("problem")
 mark("the problem")
-await pause(10000)
+await pause(12000)
+await page.mouse.wheel(0, 250)
+await pause(12000)
 await go("how")
 mark("how it works")
-await pause(6000)
+await pause(12000)
 
 await go("send")
 const create = page.getByRole("button", { name: "Create my wallet" })
@@ -48,7 +56,7 @@ mark("to: an address with no key")
 const toField = page.getByLabel("To")
 const exchange = await toField.inputValue()
 await toField.fill("qor10gwyu2ua3uaxchstr5h54rrwnv7477spxkmprv")
-await page.getByText("No TravelSeal exchange has registered a key").waitFor()
+await page.getByText("This demo can only seal to").waitFor()
 await pause(4500)
 await toField.fill(exchange)
 await pause(2500)
@@ -59,7 +67,7 @@ await page.getByRole("button", { name: "Seal and send" }).click()
 await tracker().getByText("Accepted and credited", { exact: true }).last().waitFor({ timeout: 300000 })
 await tracker().evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" }))
 mark("accepted")
-await pause(6000)
+await pause(8000)
 
 await go("send")
 mark("send: mismatch")
@@ -69,7 +77,7 @@ await page.getByRole("button", { name: "Seal and send" }).click()
 await tracker().getByText("Held: the deposit doesn’t match your record", { exact: true }).last().waitFor({ timeout: 300000 })
 await tracker().evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" }))
 mark("held")
-await pause(7000)
+await pause(8000)
 
 await go("track")
 mark("track")
@@ -80,13 +88,15 @@ await pause(5000)
 
 await go("why")
 mark("q-day")
+await pause(6000) // the story reads before it plays
 await page.getByRole("button", { name: "Simulate Q-Day" }).click()
 await page.getByText("What Eve reads from the RSA copy").waitFor({ timeout: 120000 })
-await pause(3000)
+await pause(8000)
 await page.mouse.wheel(0, 500)
-await pause(7000)
+await pause(14000)
 mark("end")
 
+writeFileSync(join(out, "marks.json"), JSON.stringify(marks, null, 2))
 await context.close()
 await browser.close()
 const webm = await page.video().path() // this run's own file, never a leftover from an earlier run
