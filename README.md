@@ -16,6 +16,15 @@ TravelSeal is the sender's wallet:
 
 Built for **Build Before Q-Day: The QoreChain Developer Fest** (Encrypted Apps). Identities are fictional and funds are testnet fUSD. The receiving exchange is a clearly labelled testnet stand-in; this is a reference design, not a compliance product.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![The landing page: a real accepted transfer on qorechain-diana](docs/media/hero.png) | ![An honest deposit: sealed, sent, opened and accepted on chain](docs/media/accepted.png) |
+| **Landing:** a real accepted transfer, every step linked to the explorer | **Accepted:** sealed, sent, opened against the deposit that landed, accepted on chain |
+| ![A mismatched deposit: 0.8 fUSD lands against a 1 fUSD record, held](docs/media/held.png) | ![The Q-Day simulation: the RSA copy opens, the TravelSeal copy stays sealed](docs/media/qday-story.png) |
+| **Held:** 0.8 fUSD lands against a 1 fUSD record, so it doesn't open and is held | **Q-Day:** the RSA copy opens; the TravelSeal copy stays sealed |
+
 ## Status
 
 - [x] Accounts, ML-DSA-87 registration with proof of possession, ML-KEM-1024 registration, recipient cards (`packages/core`, `scripts/register.ts`)
