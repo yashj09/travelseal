@@ -24,7 +24,7 @@ const OUTCOME: Record<Outcome, { label: string; variant: "success" | "warning" |
   noRecord: { label: "No sealed record", variant: "secondary" },
 }
 
-function Dot({ state }: { state: StepState }) {
+export function Dot({ state }: { state: StepState }) {
   return (
     <span
       className={cn(

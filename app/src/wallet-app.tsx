@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { ArrowRightIcon, KeyRoundIcon, LockKeyholeIcon, RouteIcon, SearchIcon, SendIcon } from "lucide-react"
 import { errorLine, fusd, toBaseUnits, useSession } from "@/lib/session"
-import { EXAMPLES, EXCHANGE, HERO_EXAMPLE, amountOf, trackDeposit, type Tracked } from "@/lib/track"
+import { EXAMPLES, EXCHANGE, HERO_EXAMPLE, SETTLED_EXAMPLES, amountOf, trackDeposit, type Tracked } from "@/lib/track"
 import { AUDITOR_PARTY, EXCHANGE_PARTY, askExchange, useVisitor } from "@/lib/visitor"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -49,6 +49,7 @@ function useTracked(hash: string | undefined) {
 }
 
 function TrackedCard({ hash, title, snapshot }: { hash?: string; title: string; snapshot?: Tracked }) {
+  snapshot ??= hash ? SETTLED_EXAMPLES[hash] : undefined
   const live = useTracked(snapshot ? undefined : hash)
   const { tracked, error, loading } = snapshot ? { tracked: snapshot, error: undefined, loading: false } : live
   if (error) return <Alert variant="destructive"><AlertTitle>Couldn’t track that deposit</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>
@@ -68,7 +69,7 @@ const PROBLEM = [
 ]
 
 const HOW = [
-  { icon: KeyRoundIcon, title: "Seal your identity once", body: "Encrypted in your browser to the exchange’s post-quantum key. Not even we can read it." },
+  { icon: KeyRoundIcon, title: "Seal your identity once", body: "Encrypted in your browser to the exchange’s post-quantum key. Only the exchange and its auditor can open it." },
   { icon: SendIcon, title: "Send from your own wallet", body: "The sealed record travels with the deposit, bound to its exact amount." },
   { icon: RouteIcon, title: "See where it stands", body: "Accepted and credited, or held with the reason, every step on chain." },
 ]
@@ -219,7 +220,7 @@ function SendFlow() {
               <FieldLabel htmlFor="to">To</FieldLabel>
               <Input id="to" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={!toExchange || undefined} className="font-mono" spellCheck={false} autoComplete="off" />
               <FieldDescription>
-                {toExchange ? `${EXCHANGE.name}: its TravelSeal key is registered on chain, so your identity can be sealed to it.` : "No TravelSeal exchange has registered a key at this address, so your identity can’t be sealed to it."}
+                {toExchange ? `${EXCHANGE.name}. When you send, TravelSeal checks its published keys against the chain before sealing.` : `This demo can only seal to ${EXCHANGE.name}, the one exchange set up with TravelSeal keys.`}
               </FieldDescription>
             </Field>
             <Field data-invalid={!units || undefined}>

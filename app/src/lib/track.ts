@@ -67,10 +67,10 @@ function describe(f: { hash: string; amount: string; denom: string; originator: 
   const opened: TrackStep =
     !record.exists ? { title: "Exchange check", detail: "Nothing to open.", state: "todo" }
     : record.decision === "pending" ? { title: "Exchange is checking your record", detail: "It opens the record against the deposit that actually landed.", state: "active" }
-    : { title: "Exchange opened your record", detail: "Decrypted by the exchange only, and compared with the deposit that landed.", state: "done" }
+    : { title: "Exchange opened the sealed record", detail: "Decrypted by the exchange only, and compared with the deposit that landed.", state: "done" }
   const final: TrackStep =
     record.decision === "accepted" ? { title: "Accepted and credited", detail: "The exchange signed its acceptance on chain with its post-quantum key.", state: "done", ...(f.answerTx ? { hash: f.answerTx } : {}) }
-    : record.decision === "rejected" ? { title: "Held: the deposit doesn’t match your record", detail: "What arrived differs from what you sealed (amount, asset or accounts), so the exchange can’t credit it. Send a corrected record or contact support with this reference.", state: "held" }
+    : record.decision === "rejected" ? { title: "Held: the deposit doesn’t match your record", detail: "What arrived differs from what you sealed (amount, asset or accounts), so the exchange can’t credit it. Send a corrected record or contact support with this reference.", state: "held", ...(f.answerTx ? { hash: f.answerTx } : {}) }
     : { title: "Credited", detail: "Waiting for the exchange’s answer.", state: "todo" }
 
   const outcome: Outcome = !record.exists ? "noRecord" : record.decision === "accepted" ? "accepted" : record.decision === "rejected" ? "held" : "waiting"
@@ -91,3 +91,18 @@ export const HERO_EXAMPLE: Tracked = describe({
   postTx: KNOWN_POST_TX[EXAMPLES.accepted],
   answerTx: "0x0c4fcff10eff5ea298af7c6f2e88917fe3a98278a17cb6b528e287eb1aa1e40f",
 })
+
+/** The two one-click examples, both answered on 25 Nov and final, so they render without waiting on the public node. */
+export const SETTLED_EXAMPLES: Record<string, Tracked> = {
+  [EXAMPLES.accepted]: HERO_EXAMPLE,
+  [EXAMPLES.held]: describe({
+    hash: EXAMPLES.held,
+    amount: "250000",
+    denom: FUSD_DENOM,
+    originator: "qor1ywtz48pch687hqup4up5ahsdvy93su3s5zk75k",
+    exists: true,
+    decision: "rejected",
+    postTx: KNOWN_POST_TX[EXAMPLES.held],
+    answerTx: "0x2ee75969c313bdc559e685c2dc1fef3479134b6d7109e8897cbe238fc48428d0",
+  }),
+}

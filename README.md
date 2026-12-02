@@ -63,6 +63,18 @@ cd app && node scripts/build-vercel.mjs && vercel deploy --prebuilt --prod   # n
 node e2e/visitor.mjs https://travelseal.vercel.app/                          # a fresh visitor: create a wallet, one accepted send, one held send
 ```
 
+## Trust model
+
+| Key | Held by | Can do |
+|---|---|---|
+| Visitor wallet (secp256k1 + ML-DSA-87) | the visitor's browser (localStorage, testnet only) | sign the visitor's own posts and deposits |
+| Exchange stand-in (`EXCHANGE_MNEMONIC`) | the TravelSeal team, as a Vercel env var | open records sealed to Straits Ledger Exchange and sign accept or reject. In production the exchange runs this itself; in this demo we play the exchange, so we can read the fictional records sent to it |
+| Demo sponsor (`FUNDER_MNEMONIC`) | the TravelSeal team, as a Vercel env var | give each new wallet 2 testnet QOR and 3 fUSD, once; it stops at a reserve floor |
+| Auditor quarters (auditor-q3, auditor-q4) | the TravelSeal team, locally | open that quarter's records; `shred.ts` removes the key at the end of retention |
+| `TravelRuleLedger` | nobody | no owner or admin; every write needs an ML-DSA-87 signature checked by `pqcVerify` |
+
+Known gaps, as future work: the exchange checks that a record opens for it and matches the deposit, but not yet that the record is also sealed to the right quarter's auditor; the demo has one exchange and one fictional identity; the sponsor has no per-visitor rate limit beyond "new accounts only".
+
 ## Credits
 
 Uses the QoreChain SDK, QoreSeal, QoreSign and qorechain-pqc (Apache-2.0) from [github.com/qorechain](https://github.com/qorechain). See [AI_USAGE.md](AI_USAGE.md) for how AI tools were used.
